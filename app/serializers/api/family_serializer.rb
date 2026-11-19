@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 class Api::FamilySerializer
-  def initialize(user)
+  def initialize(user, base_url:)
     @user = user
+    @base_url = base_url
   end
 
   # Keeps the upstream single-family shape; members and requests from all of
@@ -21,13 +22,15 @@ class Api::FamilySerializer
         outgoing: user.sent_location_requests.active
                       .includes(:family)
                       .map { |request| outgoing_request(request) }
-      }
-    }
+      },
+      seats: seats_payload,
+      can_invite: managed_family&.can_add_members? || false
+    }.merge(owner_payload)
   end
 
   private
 
-  attr_reader :user
+  attr_reader :user, :base_url
 
   def active_family
     @active_family ||= user.family_memberships.order(created_at: :desc).first&.family
@@ -49,8 +52,39 @@ class Api::FamilySerializer
         share_history: active_membership&.share_history? || false,
         history_window: active_membership&.history_window || user.family_history_window,
         history_before_sharing: user.family_history_before_sharing?
-      }
+      },
+      inherits_plan: inherits_plan?
     }
+  end
+
+  # The condition under which Family::Membership#revoke_inherited_subscription
+  # downgrades the account when its holder leaves.
+  def inherits_plan?
+    !DawarichSettings.self_hosted? && !user.family_owner? && user.sub_source_none?
+  end
+
+  def managed_family
+    @managed_family ||= user.managed_family
+  end
+
+  # Seats of the family new invitations go to.
+  def seats_payload
+    seat_family = managed_family || active_family
+    {
+      limit: DawarichSettings.self_hosted? ? nil : Family::MAX_MEMBERS,
+      members: seat_family.member_count,
+      pending: seat_family.pending_invitations_count
+    }
+  end
+
+  # Invitation links let anyone holding them join, so only the owner gets them.
+  def owner_payload
+    return {} unless user.family_owner?
+
+    invitations = user.owned_families.flat_map do |family|
+      Api::FamilyInvitationSerializer.pending_for(family, base_url:)
+    end
+    { invitations: invitations }
   end
 
   def members_payload

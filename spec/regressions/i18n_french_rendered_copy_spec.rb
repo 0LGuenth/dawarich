@@ -183,7 +183,7 @@ RSpec.describe 'Rendered French copy' do
       expect(I18n.t('insights.activity_streak.current')).to eq('Série actuelle')
       expect(I18n.t('insights.activity_streak.day', count: 1)).to eq('jour')
       expect(I18n.t('insights.activity_streak.day', count: 2)).to eq('jours')
-      expect(I18n.t('insights.movement_wellness.sedentary_vs_active')).to eq('ACTIF VS SÉDENTAIRE')
+      expect(I18n.t('insights.movement_wellness.sedentary_vs_active')).to eq('Actif vs sédentaire')
       expect(I18n.t('insights.movement_wellness.active_vs_sedentary')).to eq('actif vs sédentaire')
       expect(I18n.t('map.maplibre.settings_panel.render_map_as_a_3d_globe_requires_page_reload'))
         .to include('nécessite de recharger la page')
@@ -310,9 +310,11 @@ RSpec.describe 'Rendered French copy' do
   it 'clearly explains full-history visit replacement before confirmation' do
     I18n.with_locale(:fr) do
       explanation = I18n.t(
-        'settings.visits.redetect_panel.replaces_all_suggested_visits_across_your_entire_history_with_fresh'
+        'settings.data_processing.visit_redetection.replaces_all_suggested_visits_across_your_entire_history_with_fresh'
       )
-      lite_limit = I18n.t('settings.visits.redetect_panel.on_the_lite_plan_re_detection_covers_your_visible_12')
+      lite_limit = I18n.t(
+        'settings.data_processing.visit_redetection.on_the_lite_plan_re_detection_covers_your_visible_12'
+      )
 
       expect(explanation).to include("d'une nouvelle détection", 'petits comptes', 'historiques')
       expect(explanation).not_to match(/détections fraîches|comptes petits|histoires/)
@@ -357,10 +359,10 @@ RSpec.describe 'Rendered French copy' do
     warning = document.at_css('.alert-warning')
 
     expect(warning.text.squish).to eq(
-      'Toute personne disposant du lien pourra voir votre emplacement actuel en temps réel ' \
+      'Toute personne disposant du lien pourra voir votre dernier emplacement connu ' \
       "jusqu'à l'expiration ou la révocation du lien."
     )
-    expect(warning.at_css('strong').text).to eq('emplacement actuel en temps réel')
+    expect(warning.at_css('strong').text).to eq('dernier emplacement connu')
   end
 
   it 'uses list semantics only once in the archival upgrade email' do

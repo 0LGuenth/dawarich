@@ -62,7 +62,11 @@ class Families::Locations
   end
 
   def latest_location(membership)
-    point = membership.user.points.without_raw_data.complete.not_anomaly.order(timestamp: :desc).first
+    # Mask each sharer's own privacy zones, exactly as their own map reads do,
+    # so family sharing never leaks a point inside a privacy zone.
+    point = Maps::PrivacyZoneMasker.new(membership.user)
+                                   .mask_points(membership.user.points.without_raw_data.complete.not_anomaly)
+                                   .order(timestamp: :desc).first
     return nil unless point
 
     with_address = Geocoding::Config.for(user).enabled?
@@ -85,7 +89,8 @@ class Families::Locations
   end
 
   def history_for(membership, start_at:, end_at:)
-    points = membership.history_points(start_at: start_at, end_at: end_at)
+    points = Maps::PrivacyZoneMasker.new(membership.user)
+                                    .mask_points(membership.history_points(start_at: start_at, end_at: end_at))
     total = points.count
     return nil if total.zero?
 

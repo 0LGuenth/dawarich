@@ -1,18 +1,7 @@
 import assert from "node:assert/strict"
-import { readFile } from "node:fs/promises"
 import test from "node:test"
 
-let source = await readFile(
-  new URL(
-    "../../app/javascript/maps_maplibre/services/api_client.js",
-    import.meta.url,
-  ),
-  "utf8",
-)
-source = source.replace(/^import .*\n/gm, "")
-const { ApiClient } = await import(
-  `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
-)
+import { ApiClient } from "maps_maplibre/services/api_client"
 
 async function requestedUrls(calls) {
   const requests = []
@@ -48,6 +37,7 @@ test("every map read asks the server to mask privacy zones", async () => {
     (c) => c.fetchPoints(range),
     (c) => c.fetchFogHexagons(range),
     (c) => c.fetchHistoryBounds(range),
+    (c) => c.fetchRangeStatistics(range),
     (c) => c.fetchVisitsPage(range),
     (c) => c.fetchPlacesPage(),
     (c) => c.fetchPhotos(range),
@@ -55,9 +45,10 @@ test("every map read asks the server to mask privacy zones", async () => {
     (c) => c.fetchTrackWithSegments(7),
     (c) => c.fetchTrackPointsPage(7),
     (c) => c.fetchTimeline(range),
+    (c) => c.fetchFlights(range),
   ])
 
-  assert.equal(requests.length, 10)
+  assert.equal(requests.length, 12)
   for (const url of requests) {
     assert.equal(
       url.searchParams.get("mask_privacy_zones"),

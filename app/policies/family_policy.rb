@@ -12,9 +12,7 @@ class FamilyPolicy < ApplicationPolicy
   def create?
     # NOTE: the per-user family cap is is enforced in Families::Create where it
     # results in a proper error message instead of "not authorized"
-    return true if DawarichSettings.self_hosted?
-
-    user.family?
+    user.entitlements.can_create_family?
   end
 
   def update?

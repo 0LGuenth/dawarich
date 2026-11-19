@@ -170,7 +170,7 @@ module Visits
           centers[visit.id] = visit.center if visit.area || visit.place
         end
         point_visits.each_slice(100) do |batch|
-          rows = Point.where(user_id: user.id, visit_id: batch.map(&:id))
+          rows = Point.where(user_id: user.id, visit_id: batch.map(&:id)).where.not(lonlat: nil)
                       .pluck(:visit_id, Arel.sql('ST_Y(lonlat::geometry)'), Arel.sql('ST_X(lonlat::geometry)'))
                       .group_by(&:first)
           batch.each do |visit|
@@ -212,7 +212,7 @@ module Visits
       def within_stay_radius?(here, there)
         return false unless here&.first && there&.first
 
-        Geocoder::Calculations.distance_between(here, there, units: :km) * 1000 <= policy.stay_radius_m
+        GeoDistance.meters(here, there) <= policy.stay_radius_m
       end
 
       def no_points_between?(from_ts, to_ts)

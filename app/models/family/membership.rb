@@ -216,7 +216,7 @@ class Family::Membership < ApplicationRecord
     return unless user.sub_source_none?
     return if other_active_family_access?
 
-    user.update!(plan: :lite, status: :inactive, active_until: nil)
+    user.update!(plan: :lite, status: :inactive, active_until: Time.current)
   end
 
   def other_active_family_access?

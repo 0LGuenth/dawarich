@@ -73,7 +73,12 @@ Rails.application.routes.draw do
     end
     resources :background_jobs, only: %i[index create]
     patch 'background_jobs', to: 'background_jobs#update'
-    resource :visits, only: %i[show update]
+    resource :data_processing, only: %i[show update], controller: 'data_processing' do
+      post :recalculate
+      post :reapply_anomaly_filter
+      post :detect_trips
+    end
+    resource :visits, only: :show
     resources :users, only: %i[index show create destroy edit update] do
       member do
         post 'regenerate_api_key'
@@ -147,7 +152,7 @@ Rails.application.routes.draw do
     end
   end
   resources :areas, only: %i[create update]
-  resources :places, only: %i[index show destroy create update] do
+  resources :places, only: %i[index show new edit destroy create update] do
     member do
       patch :confirm
       post :merge
@@ -158,10 +163,13 @@ Rails.application.routes.draw do
       post :bulk_merge
       get 'nearby'
     end
+    resources :homes, controller: 'places/homes', only: %i[create update destroy]
   end
+  resources :homes, only: :create
   resources :exports, only: %i[index create destroy]
   resources :posters, only: %i[create destroy]
   resources :route_videos, only: %i[create destroy]
+  resources :notes, only: %i[index new create edit update destroy]
   resources :trips do
     member do
       post :recalculate
@@ -178,7 +186,7 @@ Rails.application.routes.draw do
 
   namespace :share_links do
     resource :hub, only: :show, controller: 'hubs'
-    resources :shares, only: [] do
+    resources :shares, only: %i[edit update] do
       member { patch :revoke }
     end
     resource :timeline, only: %i[new create destroy], controller: 'timelines' do
@@ -202,7 +210,7 @@ Rails.application.routes.draw do
   # ApplicationController#ensure_family_feature_available!, since the routes are
   # built at boot and cannot depend on the current user's plan.
   resources :families, only: %i[index show new create edit update destroy] do
-    resources :invitations, except: %i[edit update], controller: 'family/invitations'
+    resources :invitations, except: %i[new edit update], controller: 'family/invitations'
     resources :members, only: %i[destroy], controller: 'family/memberships'
     resources :location_requests, only: %i[show create], controller: 'family/location_requests' do
       member do
@@ -225,7 +233,9 @@ Rails.application.routes.draw do
       get :address
     end
   end
-  resources :notifications, only: %i[index show destroy]
+  resources :notifications, only: %i[index show destroy] do
+    get :open, on: :member
+  end
   post 'notifications/mark_as_read', to: 'notifications#mark_as_read', as: :mark_notifications_as_read
   post 'notifications/destroy_all', to: 'notifications#destroy_all', as: :delete_all_notifications
   resources :stats, only: :index do
@@ -236,6 +246,16 @@ Rails.application.routes.draw do
   post 'achievements/unlocks/next', to: 'achievements/unlocks#next', as: :next_achievement_unlock
   post 'achievements/unlocks/:id/seen', to: 'achievements/unlocks#seen', as: :seen_achievement_unlock
   post 'achievements/unlocks/dismiss', to: 'achievements/unlocks#dismiss', as: :dismiss_achievement_unlocks
+  resources :achievement_selections, path: 'achievements/places', controller: 'achievements/selections',
+                                    only: %i[create update destroy]
+  resources :achievement_cities, path: 'achievements/cities', controller: 'achievements/cities',
+                                only: %i[create update destroy]
+  resources :achievement_cards, path: 'achievements/cards', controller: 'achievements/collectibles',
+                               only: %i[index show] do
+    member { patch :toggle_sharing }
+  end
+  get 'shared/achievement_cards/:uuid/og.png', to: 'shared/collectibles#image', as: :shared_collectible_image
+  get 'shared/achievement_cards/:uuid', to: 'shared/collectibles#show', as: :shared_collectible
   resources :achievements, only: %i[index show], param: :key do
     member do
       patch :toggle_sharing
@@ -285,6 +305,7 @@ Rails.application.routes.draw do
   devise_for :users, controllers: {
     registrations: 'users/registrations',
     sessions: 'users/sessions',
+    passwords: 'users/passwords',
     omniauth_callbacks: 'users/omniauth_callbacks'
   }
 
@@ -332,6 +353,7 @@ Rails.application.routes.draw do
       get   'ready', to: 'health#ready'
       patch 'settings', to: 'settings#update'
       get   'settings', to: 'settings#index'
+      delete 'settings/appearance', to: 'settings#reset_appearance'
       get   'settings/transportation_recalculation_status', to: 'settings#transportation_recalculation_status'
       get   'settings/mobile', to: 'settings/mobile#show'
       patch 'settings/mobile', to: 'settings/mobile#update'
@@ -373,6 +395,7 @@ Rails.application.routes.draw do
       end
       resources :points, only: %i[index create update destroy] do
         resource :position, only: :update, controller: 'points/positions'
+        patch :mark_valid, on: :member
         collection do
           delete :bulk_destroy
           post :reapply_anomaly_filter
@@ -424,6 +447,8 @@ Rails.application.routes.draw do
         resources :visited_cities, only: :index
       end
 
+      get 'maps/statistics', to: 'maps/statistics#index'
+
       namespace :points do
         get 'tracked_months', to: 'tracked_months#index'
       end
@@ -463,8 +488,15 @@ Rails.application.routes.draw do
       end
 
       namespace :families do
-        resource :mine, only: [:show], controller: 'mine'
+        resource :mine, only: %i[show create update destroy], controller: 'mine'
         resource :sharing, only: [:update], controller: 'sharing'
+        resources :invitations, only: %i[create destroy] do
+          collection do
+            post :preview
+            post :accept
+          end
+        end
+        resources :members, only: :destroy, param: :user_id
         resources :locations, only: [:index] do
           collection do
             get :history

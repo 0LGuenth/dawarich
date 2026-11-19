@@ -12,7 +12,7 @@ module Families
       return false unless eligible?
 
       ActiveRecord::Base.transaction do
-        service = Families::Create.new(user: user, name: default_name, notify: false)
+        service = Families::Create.new(user: user, name: default_name)
         raise ActiveRecord::Rollback unless service.call
 
         enable_owner_sharing(service.family)
@@ -45,7 +45,7 @@ module Families
 
     def notify_owner(family)
       I18n.with_locale(user.locale) do
-        Notification.create!(
+        Notifications::Create.new(
           user: user,
           kind: :info,
           title: I18n.t('services.families.auto_create.notification_title'),
@@ -53,8 +53,9 @@ module Families
             'services.families.auto_create.notification_content',
             name: family.name,
             seats: Family::MAX_MEMBERS - 1
-          )
-        )
+          ),
+          action_path: Notifications.paths.families_path
+        ).call
       end
     rescue StandardError => e
       ExceptionReporter.call(e, "Unexpected error in Families::AutoCreate: #{e.message}")

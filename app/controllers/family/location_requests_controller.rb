@@ -62,8 +62,14 @@ class Family::LocationRequestsController < ApplicationController
     redirect_to families_path, alert: 'Family not found'
   end
 
+  # A notification or an email can outlive the request it links to (the
+  # requester deleted their account), so a missing one is not an error page.
   def set_request
-    @request = @family.location_requests.find(params[:id])
+    @request = @family.location_requests.find_by(id: params[:id])
+    return if @request
+
+    key = 'controllers.family.location_requests.this_request_has_expired_or_already_been_responded_to'
+    redirect_to family_path(@family), alert: I18n.t(key)
   end
 
   def authorize_target_user!

@@ -6,9 +6,17 @@ class FamilyLocationsChannel < ApplicationCable::Channel
     return reject unless DawarichSettings.family_feature_available_for?(current_user)
     return reject unless current_user.in_family?
 
+    # Membership is re-checked on every message, not only at subscribe time: a
+    # member removed while this socket stays open must stop receiving the
+    # family's live locations. Removing the row revokes neither the stream nor
+    # the connection, so the guard lives here, the one place every broadcast
+    # passes through.
     current_user.families.each do |family|
       stream_for family, coder: ActiveSupport::JSON do |location|
-        transmit location unless location['user_id'].to_s == current_user.id.to_s
+        next if location['user_id'].to_s == current_user.id.to_s
+        next stop_stream_for(family) unless Family::Membership.exists?(user_id: current_user.id, family_id: family.id)
+
+        transmit location
       end
     end
   end

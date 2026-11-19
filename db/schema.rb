@@ -10,11 +10,69 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_10_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
   enable_extension "postgis"
+
+  create_table "achievement_city_selections", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.boolean "share_mosaic", default: false, null: false
+    t.string "territory_code", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id", "territory_code"], name: "idx_on_user_id_territory_code_46cc3a7670", unique: true
+    t.index ["user_id"], name: "index_achievement_city_selections_on_user_id"
+  end
+
+  create_table "achievement_collectible_events", force: :cascade do |t|
+    t.bigint "collectible_id", null: false
+    t.datetime "created_at", null: false
+    t.string "kind", null: false
+    t.integer "level", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["collectible_id", "level"], name: "index_achievement_collectible_first_earn", unique: true, where: "((kind)::text = 'earned'::text)"
+    t.index ["collectible_id"], name: "index_achievement_collectible_events_on_collectible_id"
+  end
+
+  create_table "achievement_collectibles", force: :cascade do |t|
+    t.bigint "city_selection_id"
+    t.datetime "created_at", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "earned_at"
+    t.integer "level", default: 0, null: false
+    t.datetime "revoked_at"
+    t.integer "rule_version", default: 1, null: false
+    t.bigint "selection_id"
+    t.string "series", null: false
+    t.boolean "sharing_enabled", default: false, null: false
+    t.uuid "sharing_uuid"
+    t.string "subject_key", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["city_selection_id"], name: "index_achievement_collectibles_on_city_selection_id"
+    t.index ["selection_id"], name: "index_achievement_collectibles_on_selection_id"
+    t.index ["sharing_uuid"], name: "index_achievement_collectibles_on_sharing_uuid", unique: true
+    t.index ["user_id", "series", "subject_key"], name: "index_achievement_collectibles_on_owner_series_subject", unique: true
+    t.index ["user_id"], name: "index_achievement_collectibles_on_user_id"
+  end
+
+  create_table "achievement_collection_states", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "failed_at"
+    t.string "privacy_fingerprint"
+    t.bigint "published_dataset_id"
+    t.bigint "published_revision", default: 0, null: false
+    t.datetime "requested_at"
+    t.bigint "revision", default: 1, null: false
+    t.string "timezone_version"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id"], name: "index_achievement_collection_states_on_user_id", unique: true
+  end
 
   create_table "achievement_progresses", force: :cascade do |t|
     t.string "achievement_key", null: false
@@ -26,6 +84,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.bigint "user_id", null: false
     t.index ["sharing_uuid"], name: "index_achievement_progresses_on_sharing_uuid", unique: true
     t.index ["user_id", "achievement_key"], name: "index_achievement_progresses_on_user_id_and_achievement_key", unique: true
+  end
+
+  create_table "achievement_selections", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "place_id", null: false
+    t.string "timezone"
+    t.decimal "timezone_latitude", precision: 10, scale: 7
+    t.decimal "timezone_longitude", precision: 10, scale: 7
+    t.string "timezone_source"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["place_id"], name: "index_achievement_selections_on_place_id"
+    t.index ["user_id", "place_id"], name: "index_achievement_selections_on_user_id_and_place_id", unique: true
+    t.index ["user_id"], name: "index_achievement_selections_on_user_id"
   end
 
   create_table "achievement_unlock_events", force: :cascade do |t|
@@ -113,6 +185,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.bigint "distance", default: 0, null: false
     t.jsonb "first_time_visits", default: {}
     t.bigint "flight_distance", default: 0, null: false
+    t.integer "generation_status", default: 0, null: false
     t.integer "month"
     t.jsonb "monthly_distances", default: {}
     t.integer "period_type", default: 0, null: false
@@ -142,12 +215,99 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.index ["geom"], name: "index_disputed_areas_on_geom", using: :gist
   end
 
+  create_table "exploration_cell_coverages", force: :cascade do |t|
+    t.jsonb "areas", default: {}, null: false
+    t.string "cell_id", null: false
+    t.bigint "dataset_id", null: false
+    t.index ["dataset_id", "cell_id"], name: "index_exploration_cell_coverages_on_dataset_id_and_cell_id", unique: true
+    t.index ["dataset_id"], name: "index_exploration_cell_coverages_on_dataset_id"
+  end
+
+  create_table "exploration_cells", id: :string, force: :cascade do |t|
+    t.geometry "geom", limit: {srid: 4326, type: "multi_polygon"}, null: false
+  end
+
+  create_table "exploration_country_totals", force: :cascade do |t|
+    t.float "opened_area", default: 0.0, null: false
+    t.bigint "snapshot_id", null: false
+    t.bigint "territory_id", null: false
+    t.boolean "visited", default: false, null: false
+    t.index ["snapshot_id", "territory_id"], name: "idx_on_snapshot_id_territory_id_2f200e71d8", unique: true
+    t.index ["snapshot_id"], name: "index_exploration_country_totals_on_snapshot_id"
+    t.index ["territory_id"], name: "index_exploration_country_totals_on_territory_id"
+  end
+
+  create_table "exploration_datasets", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "updated_at", null: false
+    t.string "version", null: false
+    t.float "world_land_area"
+    t.index ["version"], name: "index_exploration_datasets_on_version", unique: true
+  end
+
+  create_table "exploration_openings", force: :cascade do |t|
+    t.string "cell_id", null: false
+    t.bigint "first_timestamp", null: false
+    t.bigint "point_id", null: false
+    t.bigint "snapshot_id", null: false
+    t.index ["snapshot_id", "cell_id"], name: "index_exploration_openings_on_snapshot_id_and_cell_id", unique: true
+    t.index ["snapshot_id", "first_timestamp"], name: "index_exploration_openings_on_snapshot_id_and_first_timestamp"
+    t.index ["snapshot_id"], name: "index_exploration_openings_on_snapshot_id"
+  end
+
+  create_table "exploration_snapshots", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.bigint "dataset_id", null: false
+    t.bigint "revision", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.float "world_opened_area"
+    t.index ["dataset_id"], name: "index_exploration_snapshots_on_dataset_id"
+    t.index ["user_id"], name: "index_exploration_snapshots_on_user_id"
+  end
+
+  create_table "exploration_states", force: :cascade do |t|
+    t.datetime "activated_at"
+    t.datetime "created_at", null: false
+    t.datetime "failed_at"
+    t.bigint "published_revision", default: 0, null: false
+    t.datetime "requested_at"
+    t.bigint "revision", default: 1, null: false
+    t.bigint "snapshot_id"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["snapshot_id"], name: "index_exploration_states_on_snapshot_id"
+    t.index ["user_id"], name: "index_exploration_states_on_user_id", unique: true
+  end
+
+  create_table "exploration_territories", force: :cascade do |t|
+    t.geometry "boundary", limit: {srid: 4326, type: "multi_polygon"}, null: false
+    t.string "code", null: false
+    t.bigint "dataset_id", null: false
+    t.string "kind", default: "country", null: false
+    t.geometry "land", limit: {srid: 4326, type: "multi_polygon"}, null: false
+    t.float "land_area", null: false
+    t.string "name", null: false
+    t.jsonb "source_metadata", default: {}, null: false
+    t.string "timezone"
+    t.index ["boundary"], name: "index_exploration_territories_on_boundary", using: :gist
+    t.index ["dataset_id", "code"], name: "index_exploration_territories_on_dataset_id_and_code", unique: true
+    t.index ["dataset_id", "kind"], name: "index_exploration_territories_on_dataset_id_and_kind"
+    t.index ["dataset_id"], name: "index_exploration_territories_on_dataset_id"
+    t.index ["land"], name: "index_exploration_territories_on_land", using: :gist
+  end
+
   create_table "exports", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "end_at"
     t.text "error_message"
     t.integer "file_format", default: 0
     t.integer "file_type", default: 0, null: false
+    t.bigint "import_id"
+    t.boolean "import_scope_unavailable", default: false, null: false
     t.string "name", null: false
     t.datetime "processing_started_at"
     t.datetime "start_at"
@@ -243,6 +403,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.float "to_lat"
     t.float "to_lon"
     t.string "to_name"
+    t.jsonb "track_coordinates"
+    t.datetime "track_updated_at"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["user_id", "departure_time"], name: "index_flights_on_user_id_and_departure_time"
@@ -285,6 +447,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.index ["created_at"], name: "index_geofence_events_synthetic_on_created_at", where: "synthetic"
     t.index ["place_id", "occurred_at"], name: "index_geofence_events_on_place_id_and_occurred_at", order: { occurred_at: :desc }
     t.index ["user_id", "occurred_at"], name: "index_geofence_events_on_user_id_and_occurred_at", order: { occurred_at: :desc }
+  end
+
+  create_table "homes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "place_id", null: false
+    t.date "started_on"
+    t.date "ended_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["place_id"], name: "index_homes_on_place_id"
+    t.index ["user_id"], name: "index_homes_on_user_id"
+    t.check_constraint "ended_on IS NULL OR started_on IS NULL OR ended_on >= started_on", name: "homes_end_not_before_start"
   end
 
   create_table "imports", force: :cascade do |t|
@@ -347,6 +521,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
   end
 
   create_table "notifications", force: :cascade do |t|
+    t.string "action_path"
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.integer "kind", default: 0, null: false
@@ -542,6 +717,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.integer "altitude"
     t.decimal "altitude_decimal", precision: 10, scale: 2
     t.boolean "anomaly"
+    t.boolean "anomaly_override", default: false, null: false
     t.integer "battery"
     t.integer "battery_status"
     t.string "bssid"
@@ -721,6 +897,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.index ["user_id"], name: "index_tags_on_user_id"
   end
 
+  create_table "timezones", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.geometry "geom", limit: {srid: 4326, type: "geometry"}, null: false
+    t.string "tzid", null: false
+    t.datetime "updated_at", null: false
+    t.index ["geom"], name: "index_timezones_on_geom", using: :gist
+  end
+
   create_table "track_revisions", force: :cascade do |t|
     t.date "month", null: false
     t.uuid "revision", default: -> { "gen_random_uuid()" }, null: false
@@ -783,6 +967,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.index ["user_id"], name: "index_tracks_on_user_id"
   end
 
+  create_table "trip_detection_dismissals", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "started_at", null: false
+    t.datetime "ended_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_trip_detection_dismissals_on_user_id"
+  end
+
   create_table "trip_sources", force: :cascade do |t|
     t.text "api_key"
     t.string "base_url", null: false
@@ -818,9 +1011,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.jsonb "visited_countries", default: {}, null: false
+    t.integer "origin", default: 0, null: false
+    t.datetime "user_edited_at"
     t.index ["demo"], name: "index_trips_on_demo_true", where: "(demo = true)"
     t.index ["trip_source_id", "source_identifier"], name: "index_trips_on_source_identifier", unique: true, where: "((trip_source_id IS NOT NULL) AND (source_identifier IS NOT NULL))"
     t.index ["trip_source_id"], name: "index_trips_on_trip_source_id"
+    t.index ["user_id", "started_at", "ended_at"], name: "index_trips_on_detected_period", unique: true, where: "((origin = 1) AND (user_edited_at IS NULL))"
     t.index ["user_id"], name: "index_trips_on_user_id"
   end
 
@@ -953,12 +1149,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
     t.index ["user_id"], name: "index_webhooks_on_user_id"
   end
 
+  add_foreign_key "achievement_city_selections", "users", on_delete: :cascade
+  add_foreign_key "achievement_collectible_events", "achievement_collectibles", column: "collectible_id", on_delete: :cascade
+  add_foreign_key "achievement_collectibles", "achievement_city_selections", column: "city_selection_id", on_delete: :nullify
+  add_foreign_key "achievement_collectibles", "achievement_selections", column: "selection_id", on_delete: :nullify
+  add_foreign_key "achievement_collectibles", "users", on_delete: :cascade
+  add_foreign_key "achievement_collection_states", "users", on_delete: :cascade
   add_foreign_key "achievement_progresses", "users"
+  add_foreign_key "achievement_selections", "places", on_delete: :cascade
+  add_foreign_key "achievement_selections", "users", on_delete: :cascade
   add_foreign_key "achievement_unlock_events", "users", on_delete: :cascade
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "areas", "users"
   add_foreign_key "digests", "users"
+  add_foreign_key "exploration_cell_coverages", "exploration_cells", column: "cell_id"
+  add_foreign_key "exploration_cell_coverages", "exploration_datasets", column: "dataset_id", on_delete: :cascade
+  add_foreign_key "exploration_country_totals", "exploration_snapshots", column: "snapshot_id", on_delete: :cascade
+  add_foreign_key "exploration_country_totals", "exploration_territories", column: "territory_id"
+  add_foreign_key "exploration_openings", "exploration_snapshots", column: "snapshot_id", on_delete: :cascade
+  add_foreign_key "exploration_snapshots", "exploration_datasets", column: "dataset_id"
+  add_foreign_key "exploration_snapshots", "users", on_delete: :cascade
+  add_foreign_key "exploration_states", "exploration_snapshots", column: "snapshot_id", on_delete: :nullify
+  add_foreign_key "exploration_states", "users", on_delete: :cascade
+  add_foreign_key "exploration_territories", "exploration_datasets", column: "dataset_id", on_delete: :cascade
   add_foreign_key "families", "users", column: "creator_id"
   add_foreign_key "family_invitations", "families"
   add_foreign_key "family_invitations", "users", column: "invited_by_id"
@@ -970,6 +1184,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
   add_foreign_key "flights", "users"
   add_foreign_key "geofence_events", "places", on_delete: :nullify
   add_foreign_key "geofence_events", "users", on_delete: :cascade
+  add_foreign_key "homes", "places", on_delete: :cascade
+  add_foreign_key "homes", "users"
   add_foreign_key "legacy_area_place_mappings", "areas", on_delete: :cascade
   add_foreign_key "legacy_area_place_mappings", "places", on_delete: :cascade
   add_foreign_key "notes", "users"
@@ -999,6 +1215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
   add_foreign_key "tags", "users"
   add_foreign_key "track_segments", "tracks"
   add_foreign_key "tracks", "users"
+  add_foreign_key "trip_detection_dismissals", "users", on_delete: :cascade
   add_foreign_key "trip_sources", "users"
   add_foreign_key "trips", "trip_sources"
   add_foreign_key "trips", "users"
@@ -1009,6 +1226,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_130000) do
   add_foreign_key "webhook_deliveries", "geofence_events", on_delete: :cascade
   add_foreign_key "webhook_deliveries", "webhooks", on_delete: :cascade
   add_foreign_key "webhooks", "users", on_delete: :cascade
+  execute File.read(Rails.root.join("db/achievement_collections_invalidation.sql"))
+  execute File.read(Rails.root.join("db/exploration_invalidation.sql"))
   execute <<~SQL
     CREATE OR REPLACE FUNCTION public.points_revision_delete()
      RETURNS trigger

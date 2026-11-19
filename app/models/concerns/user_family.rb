@@ -77,6 +77,15 @@ module UserFamily
     family_memberships.exists?(role: Family::Membership.roles[:owner])
   end
 
+  def owned_families
+    families.where(family_memberships: { role: Family::Membership.roles[:owner] })
+  end
+
+  # Most recently joined owned family; mobile API target for owner actions.
+  def managed_family
+    owned_families.order('family_memberships.created_at DESC').first
+  end
+
   def family_sharing_enabled?
     feature_enabled?(:family) && family_sharing_stored?
   end
