@@ -162,6 +162,9 @@ module Tracks::TrackBuilder
       raise original_error
     end
 
+    existing.lock!
+    return if existing.shared_links.active.exists?
+
     # Constrain reassignment to the winner's time window so we don't attach
     # points outside the existing track's start_at..end_at — the winner's
     # path/distance were computed from its own point set, and stretching it
@@ -262,10 +265,11 @@ module Tracks::TrackBuilder
     )
     segment_data = detector.call
 
-    return if segment_data.empty?
-
-    TrackSegments::BulkInserter.call(track, segment_data)
-    update_dominant_mode(track, segment_data)
+    if segment_data.any?
+      TrackSegments::BulkInserter.call(track, segment_data)
+      update_dominant_mode(track, segment_data)
+    end
+    Tracks::MapMatching::Enqueuer.invalidate_if_changed(track) unless track.previously_new_record?
   rescue StandardError => e
     Rails.logger.error "Failed to detect transportation modes for track #{track.id}: #{e.message}"
   end

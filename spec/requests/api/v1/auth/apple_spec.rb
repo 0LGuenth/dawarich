@@ -215,7 +215,15 @@ RSpec.describe 'POST /api/v1/auth/apple', type: :request do
       )
     end
 
+    it 'requires the first administrator to finish setup before auto-registration' do
+      post '/api/v1/auth/apple', params: { id_token: 'fake_token' }
+
+      expect(response).to have_http_status(:forbidden)
+      expect(User.unscoped).not_to exist
+    end
+
     it 'creates the user in active status (not pending_payment)' do
+      create(:user, admin: true)
       expect do
         post '/api/v1/auth/apple', params: { id_token: 'fake_token' }
       end.to change(User, :count).by(1)
@@ -243,6 +251,15 @@ RSpec.describe 'POST /api/v1/auth/apple', type: :request do
       body = JSON.parse(response.body)
       expect(body['two_factor_required']).to be(true)
       expect(body).not_to have_key('api_key')
+    end
+
+    it 'requires OTP when the client announces only unrelated capabilities' do
+      post '/api/v1/auth/apple', params: { id_token: 'fake_token' },
+                                 headers: { 'X-Dawarich-Client-Capabilities' => 'other' }
+
+      expect(response).to have_http_status(:accepted)
+      expect(response.parsed_body).to include('two_factor_required' => true, 'challenge_token' => be_present)
+      expect(response.parsed_body).not_to have_key('api_key')
     end
   end
 end

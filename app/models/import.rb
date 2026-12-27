@@ -46,8 +46,34 @@ class Import < ApplicationRecord
     unsupported: 5
   }, prefix: :additional_data_extraction
 
+  after_update_commit :enqueue_reverse_geocoding, if: -> { saved_change_to_status? && completed? }
   after_commit :enqueue_additional_data_extraction, on: :update,
                if: :should_enqueue_additional_data_extraction?
+
+  # Bulk writes bypass the association counter. Older completed imports
+  # can therefore have zero (or negative) points_count despite stored rows.
+  # Resolve mismatches in one query per page, including after point deletion.
+  def self.load_stored_counts(records)
+    mismatches = records.select { |record| record.completed? && record.points_count != record.processed }
+    return if mismatches.empty?
+
+    counts = Point.where(import_id: mismatches.map(&:id)).group(:import_id).count
+    mismatches.each { |record| record.stored_count = counts.fetch(record.id, 0) }
+  end
+
+  attr_writer :stored_count
+
+  def stored_count
+    @stored_count || processed
+  end
+
+  def refresh_points_count!
+    # Archive totals span multiple restored imports and points with no import_id.
+    return if user_data_archive?
+
+    count = points.count
+    update_columns(processed: count, points_count: count)
+  end
 
   def self.unique_name(original_name)
     return original_name unless exists?(name: original_name)
@@ -65,7 +91,7 @@ class Import < ApplicationRecord
   end
 
   def process_user_data_archive!
-    Users::ImportDataJob.perform_later(id)
+    Users::ImportDataJob.perform_later(id) if created?
   end
 
   def years_and_months_tracked
@@ -79,11 +105,10 @@ class Import < ApplicationRecord
   end
 
   def migrate_to_new_storage
-    return if file.attached?
+    return if file.attached? || !legacy_json_payload?
 
-    raw_file = File.new(raw_data)
-
-    file.attach(io: raw_file, filename: name, content_type: 'application/json')
+    file.attach(io: StringIO.new(JSON.generate(raw_data)), filename: File.basename(name),
+                content_type: 'application/json')
   end
 
   def additional_data_extraction_supported?
@@ -118,17 +143,34 @@ class Import < ApplicationRecord
     as_json(only: %w[name source]).merge('created_at' => created_at.iso8601(6))
   end
 
+  CSV_BATCH_ERROR = 'CSV batch processing failed'
+
+  def csv_batch_error?
+    failed? && csv? && error_message == CSV_BATCH_ERROR
+  end
+
+  def partial_import?
+    csv_batch_error? && processed.to_i.positive?
+  end
+
   def failure_key
     error_message.to_s.match?(/detect.*format|unsupported|parse|json/i) ? 'format_error' : 'failed_reason'
   end
 
   def failure_summary
+    if csv_batch_error?
+      batches = has_attribute?(:failed_batches) ? self[:failed_batches] : raw_data&.fetch('failed_batches', nil)
+      return I18n.t('ux_p2.import.csv_batch_error', saved: processed.to_i, batches:)
+    end
+
     I18n.t("ux_p2.import.#{failure_key}")
   end
 
   # The list has no reference beside it, so a generic failure points to the
   # import page instead; a format error reads the same everywhere.
   def failure_summary_in_list
+    return failure_summary if csv_batch_error?
+
     I18n.t("ux_p2.import.#{failure_key == 'failed_reason' ? 'failed_reason_in_list' : failure_key}")
   end
 
@@ -167,6 +209,21 @@ class Import < ApplicationRecord
   end
 
   private
+
+  # Pre-Active Storage imports stored parsed JSON here. Modern rows use the
+  # column for counters and bookkeeping. A string is never a server file path.
+  def legacy_json_payload?
+    return true if google_phone_takeout? && raw_data.is_a?(Array)
+    return false unless raw_data.is_a?(Hash)
+
+    case source
+    when 'geojson' then raw_data['type'] == 'FeatureCollection' && raw_data['features'].is_a?(Array)
+    when 'google_records' then raw_data['locations'].is_a?(Array)
+    when 'google_semantic_history' then raw_data['timelineObjects'].is_a?(Array)
+    when 'google_phone_takeout' then raw_data['semanticSegments'].is_a?(Array) || raw_data['rawSignals'].is_a?(Array)
+    else false
+    end
+  end
 
   def set_processing_started_at
     self.processing_started_at = Time.current
@@ -216,6 +273,16 @@ class Import < ApplicationRecord
 
       self.additional_data_extraction_status = :unsupported
     end
+  end
+
+  def enqueue_reverse_geocoding
+    return if skip_background_processing || user_data_archive?
+    return unless DawarichSettings.store_geodata?
+
+    Points::BackfillReverseGeocodingJob.perform_later(import_id: id)
+  rescue StandardError => e
+    # The nightly sweep will pick these points up even if Redis is unavailable.
+    ExceptionReporter.call(e, 'Could not schedule reverse geocoding for a completed import')
   end
 
   def should_enqueue_additional_data_extraction?

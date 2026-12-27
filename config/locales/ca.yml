@@ -6,11 +6,14 @@ ca:
         intro: "Aquesta configuració s'aplica a tota la instància. Un paràmetre definit per una variable d'entorn es mostra només de lectura: elimina la variable per editar-lo aquí."
         save: "Desa la configuració"
         saving: "S'està desant…"
+        automatic_provider: "Automàtic (%{provider})"
+        inherited_from: "Es fa servir la configuració de %{section}"
         secret_set: "Hi ha un valor desat"
         pinned_hint: "Fixat per %{variable}"
         clear_secret: "Esborra el valor desat"
         unreadable_secret: "Un valor desat no es pot desxifrar amb les claus d'aquesta instància. Torna a introduir-lo."
         sections_nav: "Seccions de la configuració de la instància"
+        maps: "Mapes"
         nav_pinned: "Definit per una variable d'entorn"
         nav_attention: "Requereix atenció"
         geocoding:
@@ -38,9 +41,22 @@ ca:
           locationiq: "Servei allotjat. Necessita una clau d'API."
         points:
           title: "Punts"
+        map_matching:
+          title: "Ajust de rutes"
+          description: "Alinea els trajectes enregistrats amb soroll a carreteres i camins propers. Només canvia com es dibuixen els trajectes compatibles; els punts enregistrats i el traçat original no es modifiquen."
+          example_alt: "Un traçat original imprecís al costat del mateix traçat ajustat als carrers"
+          original_label: "Traçat original"
+          matched_label: "Traçat ajustat"
+          example_caption: "L'original conserva la forma enregistrada. L'ajustat segueix la xarxa propera i sempre pot tornar a l'original."
+          provider_privacy: "El servei triat rep les coordenades GPS, les marques de temps, la precisió i el mode de transport, també per als punts dins de les zones de privadesa."
+          test_hint: "Una prova correcta a ChibiGeo consumeix una sol·licitud."
+          test: "Prova la connexió"
+          testing: "S'està provant…"
         imports:
           title: "Importacions"
         fields:
+          geocoding_use_map_matching: "Utilitza la configuració de rutes si no hi ha geocodificador"
+          geocoding_use_map_matching_hint: "Permet que Atlas o ChibiGeo cerquin adreces i llocs. Les coordenades històriques i importades es poden enviar fora del límit de peticions d’ajust de recorreguts."
           photon_api_host: "Amfitrió"
           photon_api_key: "Clau d'API"
           photon_api_use_https: "Utilitza HTTPS"
@@ -52,11 +68,21 @@ ca:
           locationiq_api_key: "Clau d'API"
           reverse_geocoding_rps: "Peticions per segon"
           store_geodata: "Geocodifica els punts nous immediatament"
+          map_matching_provider: "Proveïdor d’ajust de rutes"
+          map_matching_api_key: "Clau API de ChibiGeo"
+          atlas_url: "URL d'Atlas"
+          valhalla_url: "URL de Valhalla"
+          map_matching_enabled: "Activa l'ajust de rutes"
           host_hint: "Nom d'amfitrió simple amb port opcional, p. ex. photon.example.com:2322"
           rps_hint: "Deixa-ho en blanc per no posar-hi límit. Ajusta-ho al que permeti el teu servidor o el teu pla."
           photon_api_language_hint: "Codi d'idioma de dues lletres per als noms de llocs, o default per als noms en l'idioma local. El teu índex de Photon ha d'incloure aquest idioma. El canvi només afecta les cerques noves, i una mateixa ciutat pot aparèixer dues vegades a les estadístiques."
           api_key_keep_hint: "Deixa-ho en blanc per mantenir la clau desada."
           store_geodata_hint: "Cerca la ciutat i el país quan s’afegeixen punts nous. Les cerques nocturnes continuen si hi ha un proveïdor configurat, encara que aquesta opció estigui desactivada."
+          map_matching_provider_hint: "El mode automàtic utilitza Atlas o ChibiGeo de Photon. Pots triar un altre proveïdor. Per utilitzar aquesta connexió per cercar adreces, activa l’ús compartit a Photon."
+          map_matching_api_key_hint: "Deixa el camp buit per conservar la clau desada."
+          atlas_url_hint: "URL base HTTP o HTTPS completa del teu servei privat Dawarich Atlas."
+          valhalla_url_hint: "URL base HTTP o HTTPS completa del teu servei privat Valhalla."
+          map_matching_enabled_hint: "Per a tots els usuaris. Només els punts GPS nous en temps real activen l’ajust automàtic. Per a l’historial i les importacions, feu servir «Ajusta recorreguts anteriors» i fixeu un límit de peticions."
           import_max_file_size_mb: "Fitxer més gran que es llegeix sencer (MB)"
           kml_max_file_size_mb: "Fitxer KML més gran (MB)"
           import_max_file_size_mb_hint: "Els fitxers JSON, GeoJSON, TCX i similars es llegeixen sencers a la memòria i hi ocupen unes tres vegades la seva mida. Augmenta-ho només si el procés d’importació té prou memòria. Per defecte: 512."
@@ -66,7 +92,14 @@ ca:
         pinned: "Rebutjat: fixat per %{variables}."
         host_invalid: "L'amfitrió ha de ser un nom simple, amb un port o un camí opcionals i sense espais."
         language_invalid: "L'idioma ha de ser un codi de dues lletres, com ara en o nl, o bé default."
+        photon_key_needs_host: "Indica el servidor Photon abans de desar una clau d’API independent."
         chibigeo_key_required: "ChibiGeo necessita una clau d'API. El pla gratuït Hobby inclou 2.500 cerques al dia; obtén la teva clau a chibigeo.com."
+        atlas_url_invalid: "La URL d'Atlas ha de ser una URL HTTP o HTTPS completa, sense credencials, consulta ni fragment."
+        valhalla_url_invalid: "La URL de Valhalla ha de ser una URL HTTP o HTTPS completa, sense credencials, consulta ni fragment."
+        map_matching_provider_invalid: "Tria Atlas, ChibiGeo o Valhalla."
+        map_matching_api_key_required: "Configura primer una clau API de ChibiGeo."
+        atlas_url_required: "Defineix una URL d'Atlas abans d'activar l'ajust de rutes."
+        valhalla_url_required: "Defineix una URL de Valhalla abans d'activar l'ajust de rutes."
       test_geocoding:
         not_configured: "No hi ha cap proveïdor de geocodificació configurat. Desa primer un proveïdor."
         success: "Fet! El teu proveïdor ha convertit les coordenades de prova en: %{place}."
@@ -74,6 +107,19 @@ ca:
         failure: "La prova ha fallat: %{error}"
         rate_limited: "El límit de peticions del proveïdor està ocupat ara mateix; torna-ho a provar d'aquí a un moment."
         paused: "El proveïdor ha rebutjat les consultes per superar el seu límit. Continuaran aturades %{seconds} s més, així que no s'ha enviat cap prova."
+      backfill_map_matching:
+        title: "Ajusta recorreguts anteriors"
+        hint: "Envia els recorreguts pendents d’un usuari a %{provider}. Cada tram apte requereix una petició i pot consumir quota. S’ometen els recorreguts que superen el límit restant."
+        user: "ID d’usuari"
+        limit: "Límit de peticions (1–1000)"
+        start: "Inicia l’ajust"
+        queued: "Processament a la cua amb un màxim de %{limit} peticions."
+        invalid: "Revisa l’usuari, el límit i la configuració desada del proveïdor."
+      test_map_matching:
+        not_configured: "Desa l’URL d’Atlas o Valhalla, o la clau API de ChibiGeo."
+        success: "El servei %{version} està preparat per a l'ajust de rutes."
+        routing_unavailable: "El servei %{version} ha respost, però la seva capacitat d'encaminament encara no està preparada."
+        failure: "Ha fallat la connexió (%{error})."
   activerecord:
     errors:
       models:
@@ -142,6 +188,8 @@ ca:
         send_me_reset_password_instructions: Envia'm instruccions per restablir la contrasenya
     registrations:
       api_key:
+        reveal: "Mostra la clau API i el codi QR"
+        sign_in_again: "Tanca la sessió i torna a entrar per veure la clau"
         current_api_key: Clau API actual
         docs: 'Docs:'
         scan_with_dawarich_app: Escaneja amb l'app de Dawarich
@@ -169,6 +217,8 @@ ca:
         password_confirmation: Confirmació de contrasenya
         current_password: Contrasenya actual
         required_to_confirm_your_changes: "(necessària per confirmar els teus canvis)"
+        oauth_current_password_hint: "(només cal per canviar el correu o la contrasenya. No has creat mai una contrasenya? Tanca la sessió i fes servir «Has oblidat la contrasenya?»)"
+        oauth_current_password_hint_ask_administrator: "(només cal per canviar el correu o la contrasenya. No has creat mai una contrasenya? Demana a l'administrador del servidor que te'n posi una a Configuració, Usuaris.)"
         import_your_data: Importa les teves dades
         upload_a_zip_file_containing_your_exported_dawarich_data_to: "Puja un arxiu ZIP amb les dades exportades de Dawarich per restaurar els teus punts, viatges i configuració. Les connexions d'integracions (Immich, Photoprism, AirTrail, TeslaMate) no es restauren; torna a connectar-les a Configuració → Integracions."
         select_zip_archive: Selecciona l'arxiu ZIP
@@ -192,7 +242,7 @@ ca:
         cancel_my_account: Cancel·la el meu compte
         delete_your_account: Suprimeix el teu compte
         this_is_permanent_and_removes_all_your_data_this_cannot: Això és permanent i elimina totes les teves dades. No es pot desfer.
-        this_is_permanent_and_removes_all_your_data_this_cannot_2: Això és permanent i elimina totes les teves dades. No es pot desfer. T'enviarem un enllaç per correu electrònic per confirmar-ho — el teu compte només se suprimirà quan hi facis clic.
+        this_is_permanent_and_removes_all_your_data_this_cannot_2: Això és permanent i elimina totes les teves dades. No es pot desfer. T'enviarem per correu electrònic un enllaç a una pàgina de confirmació — el teu compte només se suprimirà quan hi premis el botó.
         type_your_email: Escriu el teu correu electrònic (
         to_confirm: ") per confirmar"
         enter_your_current_password_to_confirm: Introdueix la teva contrasenya actual per confirmar
@@ -275,6 +325,7 @@ ca:
         register: Registra't
         forgot_your_password: "Has oblidat la contrasenya?"
         didn_t_receive_unlock_instructions: No has rebut les instruccions de desbloqueig?
+        ask_administrator: "Has oblidat la contrasenya o el compte està bloquejat? Demana ajuda a l'administrador del servidor."
     unlocks:
       new:
         resend_unlock_instructions: Reenvia les instruccions de desbloqueig
@@ -1382,6 +1433,18 @@ ca:
         track: 'Trajecte núm.'
         dist: Dist
         avg: Mitj
+        map_matching_pending: S'està millorant la ruta…
+        map_matching_matched: Ajustat a les carreteres
+        map_matching_partial: Ajustat parcialment
+        map_matching_partial_hint: Alguns trams utilitzen la ruta enregistrada original.
+        geometry_mode: Geometria de la ruta
+        geometry_original: Original
+        geometry_matched: Ajustada
+        geometry_compare: Compara
+        geometry_original_hint: "El teu enregistrament GPS."
+        geometry_matched_hint: "Segueix carreteres i camins."
+        geometry_loading: "S’està carregant la ruta…"
+        geometry_error: "No s’ha pogut mostrar la ruta. Torna-ho a provar."
         show_points: Mostra els punts
         replay: Reproducció
         share: Comparteix
@@ -1446,6 +1509,9 @@ ca:
       select_place: "Seleccionar %{name}"
       no_results: "Cap lloc coincideix amb aquests filtres."
       duplicates_description: "Els llocs amb radis de visita que se superposen s’agrupen aquí. Revisa cada grup i tria el lloc que vols conservar. No es fusiona res automàticament."
+      hide_group: "Amaga el grup"
+      hidden_groups: "Grups amagats"
+      restore_group: "Restaura"
       no_duplicates: "No s’han trobat possibles duplicats."
       cluster: "Grup %{number}"
       distance_reference: "Distàncies des del lloc recomanat: %{name}"
@@ -1464,6 +1530,10 @@ ca:
     cancel_edit: "Cancel·la"
     place_details: "Detalls del lloc"
     close_panel: "Tanca els detalls del lloc"
+    visit_conflicts:
+      intro: "Aquests llocs no es poden fusionar perquè hi ha visites a tots dos que comencen a la mateixa hora. Obre cada parella, fusiona les dues visites o elimina'n una i torna a fusionar els llocs."
+      visit: "Visita #%{id}"
+      unlisted: "Altres parelles que no es mostren aquí: %{number}"
     drawer:
       delete_consequences: "Vols suprimir aquest lloc?\nVisites actives: %{visits}. Conservaran l’etiqueta d’ubicació.\nEtiquetes de zones de privadesa: %{privacy_tags}.\nWebhooks dels quals es retirarà aquest lloc: %{webhooks}.\nEls esdeveniments de geotanca es conserven amb el nom del lloc. Aquesta acció no es pot desfer."
       source: 'Font:'
@@ -1657,6 +1727,9 @@ ca:
         rebuild_year: "Any"
         all_years: "Tots els anys"
         find_trips: "Cerca viatges al meu historial"
+        trip_detection: "Detecció de viatges"
+        trip_detection_max_days: "Temps màxim fora de casa (dies)"
+        trip_duration_hint: "S’ometen les absències més llargues. El límit per defecte és de %{default_days} dies. Si la detecció està activa, canviar el límit pot modificar o eliminar viatges detectats que no hagis editat."
         find_trips_hint: "Cerca a tot el teu historial viatges amb nit fora de casa. També s'executa cada nit i després de cada importació."
         find_trips_off: "Activa primer «Troba viatges automàticament» a General."
         these_settings_control_how_the_app_groups_your_gps_points: Aquesta configuració controla com l'app agrupa els teus punts GPS en visites a llocs.
@@ -1769,7 +1842,7 @@ ca:
         monthly_digest_emails: Correus de resum mensual
         summary_of_your_last_month_sent_on_the_2nd: Resum del teu últim mes, enviat el dia 2.
         year_end_digest_emails: Correus de resum de fi d'any
-        receive_an_annual_summary_on_january_2nd_with_your_year: Rep un resum anual el 2 de gener amb el teu any en retrospectiva.
+        receive_an_annual_summary_on_january_2nd_with_your_year: Rep una notificació i un correu de Wrapped el 24 de desembre i el resum anual el 2 de gener.
         news_updates: Notícies i actualitzacions
         receive_occasional_emails_about_new_features_and_important_updates: Rep correus electrònics ocasionals sobre noves funcions i actualitzacions importants
         send_test_email: Envia un correu de prova
@@ -1800,6 +1873,33 @@ ca:
         trip_detection_feature: "Troba viatges automàticament"
         trip_detection_feature_hint: "Troba viatges al teu historial d'ubicacions i els afegeix als teus viatges. Si el desactives, es deixa de cercar i es conserven els viatges ja trobats. Si el tornes a activar, es torna a cercar de seguida."
     integrations:
+      location_source:
+        owntracks_recorder_intro: "Continua enviant ubicacions a Recorder. Dawarich les obté del dispositiu que triïs aquí."
+        url: "URL base de %{service}"
+        geopulse_intro: "Utilitza un testimoni d’API de només lectura de GeoPulse per importar els punts GPS del teu compte."
+        reitti_intro: "Utilitza un testimoni d’API de Reitti vinculat al dispositiu o indica’n l’ID a sota."
+        token: "Testimoni d’API"
+        keep_token: "Deixa el camp buit per conservar el testimoni. Torna a introduir-lo si canvies l’URL."
+        device_optional: "ID del dispositiu (opcional)"
+        api_history_help: "Importa l’historial d’ubicacions de la connexió desada. No es duplicaran els punts existents."
+        start_date: "Data d’inici (UTC)"
+        username: "Usuari d’OwnTracks"
+        device: "ID del dispositiu"
+        auth: "Autenticació HTTP bàsica (opcional)"
+        login: "Usuari HTTP"
+        password: "Contrasenya HTTP"
+        keep: "Deixa la contrasenya en blanc per conservar-la. Torna a introduir-la si canvies l’URL o l’usuari HTTP."
+        automatic: "Sincronitza les ubicacions noves cada 10 minuts"
+        history: "Historial d’ubicacions"
+        history_help: "Importa tots els mesos disponibles del dispositiu desat. No es duplicaran els punts existents."
+        import: "Importa l’historial"
+        restart: "Reinicia la importació"
+        running: "Importació en curs. Actualitza la pàgina per veure’n l’estat."
+        ok: "Historial importat."
+        failed: "Ha fallat la sincronització. Prova la connexió desada i torna-ho a intentar."
+        limit: "Límit de punts assolit. Sincronització aturada."
+        disconnect: "Desconnecta"
+        disconnect_confirm: "Vols eliminar la connexió i aturar la sincronització? Es conservaran els punts importats."
       trek:
         title: "Integració amb TREK"
         subtitle: "Importa un itinerari de TREK seleccionat com a viatge de Dawarich. TREK continua sent la font del pla."
@@ -1875,6 +1975,9 @@ ca:
           immich: "Immich"
           photoprism: "PhotoPrism"
           airtrail: "AirTrail"
+          owntracks_recorder: OwnTracks Recorder
+          geopulse: GeoPulse
+          reitti: Reitti
           teslamate: "TeslaMateApi"
           trek: "TREK"
         status_connected: "Connectat"
@@ -1927,6 +2030,10 @@ ca:
       index:
         user_registration: Registre d'usuaris
         allow_new_users_to_register_via_email_and_password: Permet que els usuaris nous es registrin amb correu electrònic i contrasenya
+        invite_user: "Convida un usuari"
+        invite_hint: "Crea un compte i comparteix un enllaç perquè l’usuari triï la contrasenya. No s’enviarà cap correu."
+        create_invite: "Crea un enllaç d’invitació"
+        invite_instructions: "Copia ara l’enllaç i comparteix-lo en privat amb el nou usuari. És d’un sol ús i caduca al cap de %{hours} hores."
         add_new_user: Afegeix un usuari nou
         search_by_email: Cerca per correu electrònic...
         search: Cerca
@@ -2323,6 +2430,7 @@ ca:
       only_import: Només es compartiran els punts de %{name} del període seleccionat. Les fotos no s'hi inclouen.
       unavailable: La importació seleccionada ja no està disponible.
   stats:
+    logarithmic_scale: Escala logarítmica
     locked_year_card:
       available_on_pro: Disponible a Pro
       upgrade_to_pro: Millora a Pro
@@ -2334,6 +2442,7 @@ ca:
       distance_traveled: Distància recorreguda
       active_days: Dies actius
       countries_visited: Països visitats
+      density_hint: La calor indica la densitat de registres. En allunyar el mapa, els punts s’agrupen.
       map_summary: Resum del mapa
       heatmap: Mapa de calor
       points: Punts
@@ -2760,26 +2869,6 @@ ca:
         month_year_in_review: El teu %{month} %{year} en retrospectiva
         new_country_line: "→ %{country}  (país nou)"
         new_city_line: "→ %{city}  (ciutat nova)"
-      year_end_digest:
-        year_in_review_title: El teu any %{year} en retrospectiva
-        year_at_a_glance: Així és el teu %{year} d'un cop d'ull.
-        the_numbers: LES XIFRES
-        distance: Distància
-        countries: Països
-        cities: Ciutats
-        activity_heatmap: MAPA DE CALOR D'ACTIVITAT
-        none_light_moderate_high_peak: "· cap ░ lleu ▒ moderat ▓ alt █ màxim"
-        monthly_distance: DISTÀNCIA MENSUAL
-        top_countries: PAÏSOS PRINCIPALS
-        vs_previous_year: VS. ANY ANTERIOR
-        view_full_insights_rarr: "Veure l'anàlisi completa →"
-        share_your_year_rarr: "Comparteix el teu any →"
-        you_re_receiving_this_because_yearly_digest_emails_are_on: Reps això perquè els correus de resum anual estan activats per al teu compte.
-        manage_email_preferences: Gestiona les preferències de correu electrònic
-        view_full_insights: "-> Veure l'anàlisi completa:"
-        share_your_year: "-> Comparteix el teu any:"
-        you_re_receiving_this_because_yearly_digest_emails_are_on_3: Reps això perquè els correus de resum anual estan activats.
-        manage_email_preferences_2: 'Gestiona les preferències de correu electrònic:'
   users_mailer:
     account_destroy_confirmation:
       confirm_account_deletion: Confirma la supressió del compte
@@ -3460,7 +3549,6 @@ ca:
       created: El lloc s'ha creat correctament!
       updated: El lloc s'ha actualitzat correctament!
       merged: "S'ha fusionat \"%{duplicate}\" amb \"%{survivor}\"."
-      merge_visit_conflict: "Aquests llocs no es poden fusionar perquè la visita #%{first_id} i la visita #%{second_id} comencen a les %{started_at}. Elimina'n primer una."
     points:
       no_points_selected: No s'ha seleccionat cap punt.
       points_were_successfully_destroyed: Els punts s'han suprimit correctament.
@@ -3866,6 +3954,8 @@ ca:
         unconfirmed: "Actualitzacions d’ubicació encara sense confirmar: %{count}. Pot ser que Immich encara estigui processant els canvis. Comprova les tasques de metadades i el permís asset.read de la clau API. A les biblioteques externes, Immich ha de poder escriure fitxers auxiliars XMP: els muntatges de només lectura o els permisos dels fitxers poden impedir que es desin. Un cop resolt, torna a cercar abans de reintentar-ho."
         http_code_message: 'HTTP %{code}: %{message}'
       enrich_scan:
+        busy: Ja hi ha una anàlisi d’Immich en curs.
+        limit_reached: S’ha assolit el límit d’anàlisi. Tria un període més curt i torna-ho a provar.
         failed_to_fetch_photos_from_immich: No s'han pogut obtenir les fotos d'Immich
       import_geodata:
         import_was_not_created: La importació no s'ha creat
@@ -4196,11 +4286,13 @@ ca:
       some_photo_sources_unavailable: "Algunes fonts de fotos no estan disponibles: %{sources}"
       failed_to_load_areas: No s'han pogut carregar les àrees
       failed_to_load_tracks: No s'han pogut carregar els trajectes
+      failed_to_load_visits: "No s’han pogut carregar les visites"
+      failed_to_load_places: "No s’han pogut carregar els llocs"
       failed_to_load_flights: No s'han pogut carregar els vols
       failed_to_load_anomalies: No s'han pogut carregar les anomalies
       cannot_update_recalculation_is_already_in_progress: 'No es pot actualitzar: ja hi ha un recàlcul en curs'
       reloading_map_data_with_new_settings: Tornant a carregar les dades del mapa amb la nova configuració...
-      api_key_not_available_please_reload_the_page: Clau API no disponible; torna a carregar la pàgina.
+      session_ended_please_reload_the_page: La sessió ha finalitzat. Torna a carregar la pàgina per tornar a iniciar la sessió.
       click_on_the_map_to_place_a_visit_esc_to: Fes clic al mapa per col·locar una visita (Esc per cancel·lar)
       visit_creation_modal_not_available: Diàleg de creació de visites no disponible
       visit_creation_controller_not_available: Controlador de creació de visites no disponible
@@ -4289,6 +4381,7 @@ ca:
       urban_amenities: Serveis urbans
       failed_to_load_track_details: "No s'han pogut carregar els detalls del trajecte"
     common:
+      reload: Torna a carregar
       add_row: Afegeix una fila
       and: i
       cancel: Cancel·la
@@ -4538,6 +4631,8 @@ ca:
         other: "%{count} arxius pujats correctament. Llestos per enviar."
       compression_failed: "No s'ha pogut comprimir %{name}, es pujarà tal qual."
       error: 'Error en pujar %{name}: %{error}'
+      too_large: Aquest fitxer és massa gran. Tria un fitxer més petit.
+      daily_limit: Has arribat al límit diari de càrregues. Torna-ho a provar més tard.
       file_size_limit: S'ha superat el límit de mida d'arxiu. Els usuaris de prova només poden pujar arxius de fins a 10 MB.
       import_limit: "S'ha assolit el límit d'importacions. Els usuaris de prova només poden crear fins a %{count} importacions."
       none_uploaded: No s'ha pujat cap arxiu correctament. Torna-ho a provar.
@@ -4929,6 +5024,7 @@ ca:
         show_description: Descripció
         show_photos: Fotos
     import:
+      csv_batch_error: "Lots fallits: %{batches}. No s’ha pogut processar tot el CSV. Punts desats: %{saved}. Revisa el fitxer i torna a pujar-lo. S’ometran els punts existents."
       failed_reason_in_list: "La importació no s'ha pogut completar. Obre-la per veure la referència i què fer a continuació."
       technical_details: Detalls tècnics
       failed: La importació ha fallat

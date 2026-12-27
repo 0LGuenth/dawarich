@@ -24,7 +24,7 @@ export class MapInitializer {
    * @param {Object} settings - Map settings (style, center, zoom)
    * @returns {Promise<maplibregl.Map>} The initialized map instance
    */
-  static async initialize(container, settings = {}, apiKey = null) {
+  static async initialize(container, settings = {}) {
     const {
       mapStyle = "light",
       center = [0, 0],
@@ -53,12 +53,13 @@ export class MapInitializer {
       center,
       zoom,
       attributionControl: false,
+      zoomLevelsToOverscale: 22,
       transformRequest: (url) => {
         const requestUrl = new URL(url, window.location.origin)
 
-        // The origin check is load-bearing: a custom basemap or a third-party
-        // style document can point a tile source at any host, and matching on
-        // the path alone would hand that host the user's api key.
+        // Our tiles authenticate with the session cookie. The origin check is
+        // load-bearing: a custom basemap or a third-party style document can
+        // point a tile source at any host, which must never get credentials.
         if (
           requestUrl.origin !== window.location.origin ||
           !requestUrl.pathname.startsWith("/api/v1/tiles/")
@@ -67,14 +68,8 @@ export class MapInitializer {
         }
 
         withTileVersion(requestUrl)
-        if (!apiKey) return { url: requestUrl.toString() }
 
-        return {
-          url: requestUrl.toString(),
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-          },
-        }
+        return { url: requestUrl.toString(), credentials: "same-origin" }
       },
     }
 

@@ -3,24 +3,27 @@ en:
     settings:
       show:
         title: "Instance settings"
-        intro: "These settings apply to this whole instance. A setting supplied by an environment variable is shown read-only: remove the variable to edit it here."
+        intro: "Settings for all users. Locked fields are set on the server."
         save: "Save settings"
         saving: "Saving…"
+        automatic_provider: "Automatic (%{provider})"
+        inherited_from: "Using settings from %{section}"
         secret_set: "A value is stored"
         pinned_hint: "Pinned by %{variable}"
         clear_secret: "Clear the stored value"
         unreadable_secret: "A stored value cannot be decrypted with this instance's keys. Enter it again."
         sections_nav: "Instance settings sections"
+        maps: "Maps"
         nav_pinned: "Set by an environment variable"
         nav_attention: "Needs attention"
         geocoding:
           title: "Geocoding"
-          description: "Geocoding turns coordinates into city and country names on your points and stats, and powers place and location search."
+          description: "Adds place names to your points and lets you search for places."
           in_use: "In use"
           "off": "Off"
-          none: "No provider is configured, so new points are not geocoded. Add a Photon host or a provider API key below."
+          none: "Choose a service below to add place names."
           stored: "Saved on this page"
-          chain_hint: "Dawarich uses the first configured provider, in the order below. A provider set by an environment variable is used before any saved here."
+          chain_hint: "Uses the first configured service. Server settings take priority."
           test: "Test connection"
           testing: "Testing…"
           test_hint: "One lookup with the saved settings"
@@ -38,9 +41,22 @@ en:
           locationiq: "Hosted service. Needs an API key."
         points:
           title: "Points"
+        map_matching:
+          title: "Map matching"
+          description: "Show tracks along roads. Original GPS data stays unchanged."
+          example_alt: "A recorded path and the same path following roads"
+          original_label: "Original path"
+          matched_label: "Matched path"
+          example_caption: "Switch between the recorded path and the path along roads."
+          provider_privacy: "The selected service receives GPS coordinates, timestamps, accuracy and travel mode, including points inside privacy zones."
+          test: "Test connection"
+          testing: "Testing…"
+          test_hint: "ChibiGeo: a successful test uses one request."
         imports:
           title: "Imports"
         fields:
+          geocoding_use_map_matching: "Use map matching settings when no geocoder is configured"
+          geocoding_use_map_matching_hint: "Allow Atlas or ChibiGeo to look up addresses and places. This can send historical and imported coordinates outside the map matching request limit."
           photon_api_host: "Host"
           photon_api_key: "API key"
           photon_api_use_https: "Use HTTPS"
@@ -52,11 +68,21 @@ en:
           locationiq_api_key: "API key"
           reverse_geocoding_rps: "Requests per second"
           store_geodata: "Geocode new points immediately"
+          map_matching_provider: "Map matching provider"
+          map_matching_api_key: "ChibiGeo API key"
+          atlas_url: "Atlas URL"
+          valhalla_url: "Valhalla URL"
+          map_matching_enabled: "Enable map matching"
           host_hint: "Bare hostname with optional port, e.g. photon.example.com:2322"
           rps_hint: "Leave blank for no limit. Set this to whatever your server or plan allows."
           photon_api_language_hint: "Two-letter language code for place names, or default for names in the local language. Your Photon index must include this language. A change applies only to new lookups, and a city may then appear twice in statistics."
           api_key_keep_hint: "Leave blank to keep the saved key."
           store_geodata_hint: "Looks up city and country names when new points are added. Nightly lookups still run when a provider is configured, even with this option off."
+          map_matching_provider_hint: "Automatic reuses Atlas or ChibiGeo from Photon. Choose a provider to override it. To use the matching connection for address lookups, enable sharing under Photon."
+          map_matching_api_key_hint: "Leave blank to keep the saved key."
+          atlas_url_hint: "Only for Atlas. Enter the full HTTP or HTTPS address."
+          valhalla_url_hint: "Only for Valhalla. Enter the full HTTP or HTTPS address."
+          map_matching_enabled_hint: "For all users. Only new live GPS points trigger automatic matching. For history and imports, use “Match past tracks” and set a request limit."
           import_max_file_size_mb: "Largest file read in one piece (MB)"
           kml_max_file_size_mb: "Largest KML file (MB)"
           import_max_file_size_mb_hint: "JSON, GeoJSON, TCX and similar files are read into memory whole and take about three times their size there. Raise this only if the import worker has the memory for it. Default: 512."
@@ -66,7 +92,14 @@ en:
         pinned: "Refused: pinned by %{variables}."
         host_invalid: "The host must be a bare hostname with an optional port or path, with no spaces."
         language_invalid: "The language must be a two-letter code such as en or nl, or default."
+        photon_key_needs_host: "Enter the Photon host before saving a separate API key."
         chibigeo_key_required: "ChibiGeo needs an API key. The free Hobby plan includes 2,500 lookups per day — get your key at chibigeo.com."
+        atlas_url_invalid: "Atlas URL must be a full HTTP or HTTPS URL without credentials, a query, or a fragment."
+        valhalla_url_invalid: "Valhalla URL must be a full HTTP or HTTPS URL without credentials, a query, or a fragment."
+        map_matching_provider_invalid: "Choose Atlas, ChibiGeo or Valhalla."
+        map_matching_api_key_required: "Set a ChibiGeo API key before enabling map matching."
+        atlas_url_required: "Set an Atlas URL before enabling map matching."
+        valhalla_url_required: "Set a Valhalla URL before enabling map matching."
       test_geocoding:
         not_configured: "No geocoding provider is configured. Save a provider first."
         success: "Your provider resolved the test coordinates to %{place}."
@@ -74,6 +107,19 @@ en:
         failure: "Test failed: %{error}"
         rate_limited: "The provider's rate limit is busy right now — try again in a moment."
         paused: "The provider refused lookups as over its limit. They stay paused for %{seconds} s more, so no test was sent."
+      backfill_map_matching:
+        title: "Match past tracks"
+        hint: "Send unprocessed tracks for one user to %{provider}. Each eligible section uses a request and may count toward your quota. Tracks above the remaining limit are skipped."
+        user: "User ID"
+        limit: "Request limit (1–1,000)"
+        start: "Start matching"
+        queued: "Queued a scan for up to %{limit} matching requests."
+        invalid: "Check the user, request limit and saved provider settings."
+      test_map_matching:
+        not_configured: "Save the Atlas or Valhalla URL, or a ChibiGeo API key first."
+        success: "Map matching service %{version} is ready."
+        routing_unavailable: "Map matching service %{version} responded, but its routing capability is not ready."
+        failure: "Map matching connection failed (%{error})."
   activerecord:
     errors:
       models:
@@ -142,6 +188,8 @@ en:
         send_me_reset_password_instructions: Send me reset password instructions
     registrations:
       api_key:
+        reveal: "Show API key and QR code"
+        sign_in_again: "Sign out and sign in again to view the key"
         current_api_key: Current API key
         docs: 'Docs:'
         scan_with_dawarich_app: Scan with Dawarich app
@@ -169,6 +217,8 @@ en:
         password_confirmation: Password confirmation
         current_password: Current password
         required_to_confirm_your_changes: "(required to confirm your changes)"
+        oauth_current_password_hint: "(only needed to change your email or password. Never set a password? Sign out and use “Forgot your password?”)"
+        oauth_current_password_hint_ask_administrator: "(only needed to change your email or password. Never set a password? Ask the server's administrator to set one in Settings, Users.)"
         import_your_data: Import your data
         upload_a_zip_file_containing_your_exported_dawarich_data_to: "Upload a ZIP file containing your exported Dawarich data to restore your points, trips, and settings. Integration connections (Immich, Photoprism, AirTrail, TeslaMate) are not restored; reconnect them in Settings → Integrations."
         select_zip_archive: Select ZIP archive
@@ -192,7 +242,7 @@ en:
         cancel_my_account: Cancel my account
         delete_your_account: Delete your account
         this_is_permanent_and_removes_all_your_data_this_cannot: This is permanent and removes all your data. This cannot be undone.
-        this_is_permanent_and_removes_all_your_data_this_cannot_2: This is permanent and removes all your data. This cannot be undone. We'll email you a link to confirm — your account is deleted only after you click it.
+        this_is_permanent_and_removes_all_your_data_this_cannot_2: This is permanent and removes all your data. This cannot be undone. We'll email you a link to a confirmation page — your account is deleted only after you press the button there.
         type_your_email: Type your email (
         to_confirm: ") to confirm"
         enter_your_current_password_to_confirm: Enter your current password to confirm
@@ -275,6 +325,7 @@ en:
         register: Register
         forgot_your_password: Forgot your password?
         didn_t_receive_unlock_instructions: Didn't receive unlock instructions?
+        ask_administrator: "Forgot your password or locked out? Ask the server's administrator."
     unlocks:
       new:
         resend_unlock_instructions: Resend unlock instructions
@@ -1382,6 +1433,18 @@ en:
         track: 'Track #'
         dist: Dist
         avg: Avg
+        map_matching_pending: Improving route…
+        map_matching_matched: Matched to roads
+        map_matching_partial: Partially matched
+        map_matching_partial_hint: Some portions use the original recorded route.
+        geometry_mode: Route on map
+        geometry_original: Recorded
+        geometry_matched: Along roads
+        geometry_compare: Compare
+        geometry_original_hint: Your GPS recording.
+        geometry_matched_hint: Follows roads and paths.
+        geometry_loading: Loading route…
+        geometry_error: Could not show this route. Try again.
         show_points: Show points
         replay: Replay
         share: Share
@@ -1446,6 +1509,9 @@ en:
       select_place: "Select %{name}"
       no_results: "No places match these filters."
       duplicates_description: "Places whose visit-radius circles overlap are grouped below. Review each group and choose the place to keep. Nothing is merged automatically."
+      hide_group: "Hide group"
+      hidden_groups: "Hidden groups"
+      restore_group: "Restore"
       no_duplicates: "No possible duplicates found."
       cluster: "Group %{number}"
       distance_reference: "Distances from the recommended place: %{name}"
@@ -1464,6 +1530,10 @@ en:
     cancel_edit: "Cancel"
     place_details: "Place details"
     close_panel: "Close place details"
+    visit_conflicts:
+      intro: "These places cannot be merged because visits to both start at the same time. Open each pair, merge the two visits or delete one of them, then merge the places again."
+      visit: "Visit #%{id}"
+      unlisted: "More pairs not shown here: %{number}"
     drawer:
       delete_consequences: "Delete this place?\nActive visits: %{visits}. They keep a location label.\nPrivacy-zone tags: %{privacy_tags}.\nWebhooks that will drop this place: %{webhooks}.\nGeofence events are kept with the place name. This cannot be undone."
       source: 'Source:'
@@ -1657,6 +1727,9 @@ en:
         rebuild_year: "Year"
         all_years: "All years"
         find_trips: "Find trips in my history"
+        trip_detection: "Trip detection"
+        trip_detection_max_days: "Maximum time away from home (days)"
+        trip_duration_hint: "Dawarich skips longer stays away from home. The default is %{default_days} days. If detection is on, saving a new limit can change or remove unedited automatic trips."
         find_trips_hint: "Looks through your whole history for overnight trips away from home. It also runs every night and after imports."
         find_trips_off: "Turn on “Find trips automatically” in General first."
         these_settings_control_how_the_app_groups_your_gps_points: These settings control how the app groups your GPS points into visits to places.
@@ -1748,7 +1821,7 @@ en:
         monthly_digest_emails: Monthly digest emails
         summary_of_your_last_month_sent_on_the_2nd: Summary of your last month, sent on the 2nd.
         year_end_digest_emails: Year-end digest emails
-        receive_an_annual_summary_on_january_2nd_with_your_year: Receive an annual summary on January 2nd with your year in review.
+        receive_an_annual_summary_on_january_2nd_with_your_year: Get a Wrapped notification and email on December 24 and your annual summary on January 2.
         news_updates: News & Updates
         receive_occasional_emails_about_new_features_and_important_updates: Receive occasional emails about new features and important updates
         send_test_email: Send test email
@@ -1779,6 +1852,33 @@ en:
         trip_detection_feature: "Find trips automatically"
         trip_detection_feature_hint: "Finds trips in your location history and adds them to your trips. Turning it off stops the search and keeps the trips already found. Turning it back on searches again right away."
     integrations:
+      location_source:
+        owntracks_recorder_intro: "Keep sending locations to Recorder. Dawarich reads them from the device you select here."
+        url: "%{service} base URL"
+        geopulse_intro: "Use a read-only API token from GeoPulse to import GPS points from your account."
+        reitti_intro: "Use a Reitti API token linked to your device, or specify the device ID below."
+        token: "API token"
+        keep_token: "Leave blank to keep the saved token. Enter it again if you change the URL."
+        device_optional: "Device ID (optional)"
+        api_history_help: "Import location history from the saved connection. Existing points won’t be duplicated."
+        start_date: "Start date (UTC)"
+        username: "OwnTracks username"
+        device: "Device ID"
+        auth: "HTTP Basic authentication (optional)"
+        login: "HTTP username"
+        password: "HTTP password"
+        keep: "Leave the password blank to keep it. Enter it again if you change the URL or HTTP username."
+        automatic: "Sync new locations every 10 minutes"
+        history: "Location history"
+        history_help: "Import all available months from the saved device. Existing points won’t be duplicated."
+        import: "Import history"
+        restart: "Restart import"
+        running: "Import in progress. Refresh this page to check the status."
+        ok: "History import complete."
+        failed: "Sync failed. Test the saved connection and try again."
+        limit: "Point limit reached. Sync stopped."
+        disconnect: "Disconnect"
+        disconnect_confirm: "Remove the saved connection and stop syncing? Imported points will stay in Dawarich."
       index:
         services_nav: Integration services
         geocoding: "Geocoding"
@@ -1788,6 +1888,9 @@ en:
           immich: Immich
           photoprism: PhotoPrism
           airtrail: AirTrail
+          owntracks_recorder: OwnTracks Recorder
+          geopulse: GeoPulse
+          reitti: Reitti
           teslamate: TeslaMateApi
           trek: TREK
         status_connected: Connected
@@ -1927,6 +2030,10 @@ en:
       index:
         user_registration: User registration
         allow_new_users_to_register_via_email_and_password: Allow new users to register via email and password
+        invite_user: "Invite user"
+        invite_hint: "Create a new account and share a link so the user can set their password. No email will be sent."
+        create_invite: "Create invitation link"
+        invite_instructions: "Copy this link now and share it privately with the new user. It works once and expires in %{hours} hours."
         add_new_user: Add new user
         search_by_email: Search by email...
         search: Search
@@ -2323,6 +2430,7 @@ en:
       only_import: Only points from %{name} in the selected period will be shared. Photos are excluded.
       unavailable: The selected import is no longer available.
   stats:
+    logarithmic_scale: Logarithmic scale
     locked_year_card:
       available_on_pro: Available on Pro
       upgrade_to_pro: Upgrade to Pro
@@ -2334,6 +2442,7 @@ en:
       distance_traveled: Distance traveled
       active_days: Active days
       countries_visited: Countries visited
+      density_hint: Heat shows the density of recorded points. Zooming out groups nearby markers.
       map_summary: Map Summary
       heatmap: Heatmap
       points: Points
@@ -2760,26 +2869,6 @@ en:
         month_year_in_review: Your %{month} %{year} in review
         new_country_line: "→ %{country}  (new country)"
         new_city_line: "→ %{city}  (new city)"
-      year_end_digest:
-        year_in_review_title: Your %{year} Year in Review
-        year_at_a_glance: Here's your %{year} at a glance.
-        the_numbers: THE NUMBERS
-        distance: Distance
-        countries: Countries
-        cities: Cities
-        activity_heatmap: ACTIVITY HEATMAP
-        none_light_moderate_high_peak: "· none ░ light ▒ moderate ▓ high █ peak"
-        monthly_distance: MONTHLY DISTANCE
-        top_countries: TOP COUNTRIES
-        vs_previous_year: VS PREVIOUS YEAR
-        view_full_insights_rarr: View full insights →
-        share_your_year_rarr: Share your year →
-        you_re_receiving_this_because_yearly_digest_emails_are_on: You're receiving this because yearly digest emails are on for your account.
-        manage_email_preferences: Manage email preferences
-        view_full_insights: "-> View full insights:"
-        share_your_year: "-> Share your year:"
-        you_re_receiving_this_because_yearly_digest_emails_are_on_3: You're receiving this because yearly digest emails are on.
-        manage_email_preferences_2: 'Manage email preferences:'
   users_mailer:
     account_destroy_confirmation:
       confirm_account_deletion: Confirm account deletion
@@ -3448,7 +3537,6 @@ en:
       created: Place created successfully!
       updated: Place updated successfully!
       merged: 'Merged "%{duplicate}" into "%{survivor}".'
-      merge_visit_conflict: "These places cannot be merged because Visit #%{first_id} and Visit #%{second_id} both start at %{started_at}. Delete one of them first."
     points:
       no_points_selected: No points selected.
       points_were_successfully_destroyed: Points were successfully destroyed.
@@ -3854,6 +3942,8 @@ en:
         unconfirmed: "Location updates still unconfirmed: %{count}. Immich may still be processing the updates. Check its metadata jobs and your API key's asset.read permission. For external libraries, check that Immich can write XMP sidecar files: read-only mounts or file permissions can prevent saving. Once resolved, scan again before retrying."
         http_code_message: 'HTTP %{code}: %{message}'
       enrich_scan:
+        busy: An Immich scan is already in progress.
+        limit_reached: Scan limit reached. Select a shorter date range and try again.
         failed_to_fetch_photos_from_immich: Failed to fetch photos from Immich
       import_geodata:
         import_was_not_created: Import was not created
@@ -4185,11 +4275,13 @@ en:
       failed_to_load_areas: Failed to load areas
       failed_to_load_tracks: Failed to load tracks
       failed_to_load_track_details: Failed to load track details
+      failed_to_load_visits: "Could not load visits"
+      failed_to_load_places: "Could not load places"
       failed_to_load_flights: Failed to load flights
       failed_to_load_anomalies: Failed to load anomalies
       cannot_update_recalculation_is_already_in_progress: 'Cannot update: recalculation is already in progress'
       reloading_map_data_with_new_settings: Reloading map data with new settings...
-      api_key_not_available_please_reload_the_page: API key not available; please reload the page.
+      session_ended_please_reload_the_page: Your session has ended. Reload the page to sign in again.
       click_on_the_map_to_place_a_visit_esc_to: Click on the map to place a visit (Esc to cancel)
       visit_creation_modal_not_available: Visit creation modal not available
       visit_creation_controller_not_available: Visit creation controller not available
@@ -4277,6 +4369,7 @@ en:
       services_civic: Services & Civic
       urban_amenities: Urban Amenities
     common:
+      reload: Reload
       add_row: Add Row
       and: and
       cancel: Cancel
@@ -4526,6 +4619,8 @@ en:
         other: "%{count} files uploaded successfully. Ready to submit."
       compression_failed: Could not compress %{name}, uploading as-is.
       error: 'Error uploading %{name}: %{error}'
+      too_large: This file is too large. Choose a smaller file.
+      daily_limit: Daily upload limit reached. Try again later.
       file_size_limit: File size limit exceeded. Trial users can only upload files up to 10MB.
       import_limit: Import limit reached. Trial users can only create up to %{count} imports.
       none_uploaded: No files were successfully uploaded. Please try again.
@@ -4889,6 +4984,7 @@ en:
         show_description: Description
         show_photos: Photos
     import:
+      csv_batch_error: "Failed batches: %{batches}. Some CSV batches could not be processed. Saved points: %{saved}. Check the file and upload it again. Existing points will be skipped."
       failed_reason_in_list: "The import could not finish. Open it to see the reference and what to do next."
       technical_details: Technical details
       failed: Import failed

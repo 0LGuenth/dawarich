@@ -1,9 +1,9 @@
+import { MapStyleSettings } from "controllers/maps/maplibre/map_style_settings"
+import { syncSettingsForm } from "controllers/maps/maplibre/settings_form_sync"
 import { translate } from "i18n"
 import { Toast } from "maps_maplibre/components/toast"
 import { isGatedPlan } from "maps_maplibre/utils/layer_gate"
 import { SettingsManager } from "maps_maplibre/utils/settings_manager"
-import { MapStyleSettings } from "./map_style_settings"
-import { syncSettingsForm } from "./settings_form_sync"
 
 /**
  * Handles all settings-related operations for Maps V2
@@ -156,8 +156,10 @@ export class SettingsController {
   }
 
   applySpeedColoring() {
+    const enabled = SettingsManager.getSetting("speedColoredRoutes") === true
+    this.layerManager.getLayer("tracks")?.setSpeedColoring?.(enabled)
     this.layerManager.getLayer("tracks-mvt")?.setSpeedColoring({
-      enabled: SettingsManager.getSetting("speedColoredRoutes") === true,
+      enabled,
       scale: SettingsManager.getSetting("speedColorScale"),
     })
     this.layerManager.getLayer("map-editor")?.reapplyTileFilters()

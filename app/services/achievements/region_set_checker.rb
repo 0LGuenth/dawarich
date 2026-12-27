@@ -2,7 +2,7 @@
 
 module Achievements
   class RegionSetChecker
-    CALCULATION_VERSION = 7
+    CALCULATION_VERSION = 8
 
     # Above this many newly earned regions in one run (a big import backfill),
     # collapse the per-region announcements into a single digest notification.
@@ -32,6 +32,13 @@ module Achievements
         @cursor, @inserted_through = latest_position(previous, previous_inserted)
         break if @cursor.nil?
         break if settled?(previous, previous_inserted, state)
+
+        # db:seed loads countries and regions separately. Advancing either
+        # watermark before both are available would skip historical points.
+        if Country.none? || Region.none?
+          award_and_notify(@progress, []) if state['earned'].present?
+          return :boundaries_pending
+        end
 
         @country_calculator = nil
         replace = recompute?(previous, previous_inserted) || calculation_changed?(state)

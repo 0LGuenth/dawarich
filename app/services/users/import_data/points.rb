@@ -5,7 +5,8 @@ require 'time'
 class Users::ImportData::Points
   BATCH_SIZE = 5000
 
-  def initialize(user, points_data = nil, batch_size: BATCH_SIZE, logger: Rails.logger)
+  def initialize(user, points_data = nil, batch_size: BATCH_SIZE, logger: Rails.logger, track_points: nil)
+    @track_points = track_points
     @user = user
     @points_data = points_data
     @batch_size = batch_size
@@ -15,7 +16,6 @@ class Users::ImportData::Points
     @total_created = 0
     @processed_count = 0
     @skipped_count = 0
-    @failed_count = 0
     @preloaded = false
 
     @imports_lookup = {}
@@ -56,7 +56,13 @@ class Users::ImportData::Points
     end
   end
 
-  def finalize
+  # A byte-limited JSONL batch can be smaller than the normal row limit.
+  def add_batch(batch)
+    batch.each { |point| add(point) }
+    flush_batch
+  end
+
+  def finalize(import_stats = nil)
     preload_reference_data unless @preloaded
     flush_batch
 
@@ -65,10 +71,10 @@ class Users::ImportData::Points
       "Processed #{@processed_count} valid points, skipped #{@skipped_count}."
     )
 
-    if @failed_count.positive?
-      logger.error(
-        "Points import had failures. Failed to insert #{@failed_count} of #{@processed_count} prepared points."
-      )
+    if import_stats
+      import_stats[:points_created] = @total_created
+      import_stats[:raw_points] = @processed_count
+      import_stats[:doubles] = @processed_count - @total_created
     end
     @total_created
   end
@@ -99,35 +105,26 @@ class Users::ImportData::Points
     # key uniformly, as upsert_all requires.
     dimension_resolver.stamp(normalized_batch)
 
-    begin
-      result = Point.upsert_all(
-        normalized_batch,
-        unique_by: %i[user_id timestamp lonlat],
-        returning: %w[id],
-        on_duplicate: :skip
-      )
-      # rubocop:enable Rails/SkipsModelValidations
+    result = Point.upsert_all(
+      normalized_batch,
+      unique_by: %i[user_id timestamp lonlat],
+      returning: %w[id],
+      on_duplicate: :skip
+    )
 
-      batch_created = result&.count.to_i
-      @total_created += batch_created
+    batch_created = result.count
+    @total_created += batch_created
 
-      if batch_created.positive?
-        timestamps = normalized_batch.map { |row| row['timestamp'] || row[:timestamp] }
-        Points::TileEpoch.bump(user.id, timestamps: timestamps)
-      end
-
-      logger.debug(
-        "Processed batch of #{@buffer.size} points, created #{batch_created}, total created: #{@total_created}"
-      )
-    rescue StandardError => e
-      @failed_count += @buffer.size
-      logger.error "Failed to process point batch: #{e.message}"
-      logger.error "Batch size: #{@buffer.size}"
-      logger.error "Backtrace: #{e.backtrace.first(5).join('\n')}"
-      ExceptionReporter.call(e, 'Failed to process point batch')
-    ensure
-      @buffer.clear
+    if batch_created.positive?
+      timestamps = normalized_batch.map { |row| row['timestamp'] || row[:timestamp] }
+      Points::TileEpoch.bump(user.id, timestamps: timestamps)
     end
+
+    logger.debug(
+      "Processed batch of #{@buffer.size} points, created #{batch_created}, total created: #{@total_created}"
+    )
+  ensure
+    @buffer.clear
   end
 
   def dimension_resolver
@@ -184,18 +181,7 @@ class Users::ImportData::Points
   end
 
   def valid_point_data?(point_data)
-    return false unless point_data.is_a?(Hash)
-    return false if point_data['timestamp'].blank?
-
-    has_lonlat = point_data['lonlat'].present? &&
-                 point_data['lonlat'].is_a?(String) &&
-                 point_data['lonlat'].start_with?('POINT(')
-    has_coordinates = point_data['longitude'].present? && point_data['latitude'].present?
-
-    has_lonlat || has_coordinates
-  rescue StandardError => e
-    logger.debug "Point validation failed: #{e.message}"
-    false
+    point_data.is_a?(Hash) && point_data['timestamp'].present?
   end
 
   def prepare_point_attributes(point_data)
@@ -213,10 +199,13 @@ class Users::ImportData::Points
       'visit_id',
       'import_id',
       'track_id',
+      'track_reference',
       'raw_data_archive_id'
     )
 
-    ensure_lonlat_field(attributes, point_data)
+    attributes['lonlat'] = archive_lonlat(point_data)
+    return unless ::Points::Coordinates.valid_lonlat?(attributes['lonlat'])
+
     deserialize_array_columns(attributes)
     deserialize_jsonb_columns(attributes)
 
@@ -224,6 +213,7 @@ class Users::ImportData::Points
     attributes.delete('latitude')
 
     attributes['user_id'] = user.id
+    attributes['track_id'] = @track_points.resolve(point_data) if @track_points
     attributes['created_at'] = Time.current
     attributes['updated_at'] = Time.current
 
@@ -346,12 +336,12 @@ class Users::ImportData::Points
     end
   end
 
-  def ensure_lonlat_field(attributes, point_data)
-    return unless attributes['lonlat'].blank? && point_data['longitude'].present? && point_data['latitude'].present?
+  def archive_lonlat(point_data)
+    # A hex geometry in a database export is accompanied by its numeric pair.
+    value = point_data['lonlat']
+    return value if value.is_a?(String) && value.match?(/\A\s*(?:SRID=4326;)?POINT/i)
 
-    longitude = point_data['longitude'].to_f
-    latitude = point_data['latitude'].to_f
-    attributes['lonlat'] = "POINT(#{longitude} #{latitude})"
+    "POINT(#{point_data['longitude']} #{point_data['latitude']})"
   end
 
   def normalize_timestamp_for_lookup(timestamp)

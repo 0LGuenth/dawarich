@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class Visits::Suggest
+  # A dropped query raises ConnectionFailed; while the database stays down,
+  # reconnecting raises ConnectionNotEstablished (as does a connection-pool
+  # checkout timeout, its subclass). Both propagate so the job retries.
+  DATABASE_UNAVAILABLE = [ActiveRecord::ConnectionFailed, ActiveRecord::ConnectionNotEstablished].freeze
+
   attr_reader :user, :start_at, :end_at
 
   def initialize(user, start_at:, end_at:)
@@ -24,14 +29,20 @@ class Visits::Suggest
     end
 
     visits
+  rescue ActiveRecord::Deadlocked, *DATABASE_UNAVAILABLE
+    raise
   rescue StandardError => e
+    report_failure(e)
+  end
+
+  def report_failure(error)
     Rails.logger.error(
       "[Visits::Suggest] user_id=#{user.id} range=#{start_at}..#{end_at} " \
-      "#{e.class}: #{e.message}\n#{e.backtrace&.join("\n")}"
+      "#{error.class}: #{error.message}\n#{error.backtrace&.join("\n")}"
     )
 
-    notify_failure(e)
-    ExceptionReporter.call(e)
+    notify_failure(error)
+    ExceptionReporter.call(error)
 
     []
   end
@@ -71,6 +82,8 @@ class Visits::Suggest
         operator_only: true
       ).call
     end
+  rescue Redis::BaseConnectionError, RedisClient::Error, ConnectionPool::TimeoutError => e
+    Rails.logger.warn("[Visits::Suggest] Notification broadcast failed for user_id=#{user.id}: #{e.class}")
   end
 
   def claim_error_window?

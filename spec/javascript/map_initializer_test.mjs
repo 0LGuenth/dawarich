@@ -119,7 +119,12 @@ async function initializeWithCustomStyle({ emitOnConstruct } = {}) {
   return state
 }
 
-async function transformRequestWithApiKey(apiKey) {
+test("keeps the polar world tile intact above its native zoom", async () => {
+  const { map } = await initializeWithCustomStyle()
+  assert.equal(map.options.zoomLevelsToOverscale, 22)
+})
+
+async function tileTransformRequest() {
   const state = { map: null }
   globalThis.__mapInitializerMaplibre = {
     Map: class extends FakeMap {
@@ -137,7 +142,7 @@ async function transformRequestWithApiKey(apiKey) {
   })
 
   globalThis.window = { location: { origin: "https://app.example" } }
-  await MapInitializer.initialize({}, {}, apiKey)
+  await MapInitializer.initialize({}, {})
 
   return state.map.options.transformRequest
 }
@@ -159,26 +164,27 @@ async function loadedInitializer() {
     Toast: { error: () => {} },
   })
   globalThis.window = { location: { origin: "https://app.example" } }
-  await module.MapInitializer.initialize({}, {}, "secret-key")
+  await module.MapInitializer.initialize({}, {})
   return { ...module, transformRequest: state.map.options.transformRequest }
 }
 
-test("authorizes same-origin tile requests", async (t) => {
+test("same-origin tile requests ride on the session cookie, with no key", async (t) => {
   t.after(() => {
     delete globalThis.window
   })
-  const transformRequest = await transformRequestWithApiKey("secret-key")
+  const transformRequest = await tileTransformRequest()
 
   const result = transformRequest("/api/v1/tiles/points/1/2/3.mvt")
 
-  assert.equal(result.headers.Authorization, "Bearer secret-key")
+  assert.equal(result.credentials, "same-origin")
+  assert.equal(result.headers, undefined)
 })
 
-test("never sends the api key to another origin", async (t) => {
+test("never sends credentials to another origin", async (t) => {
   t.after(() => {
     delete globalThis.window
   })
-  const transformRequest = await transformRequestWithApiKey("secret-key")
+  const transformRequest = await tileTransformRequest()
 
   // Every shape a hostile custom basemap or third-party style could produce
   const foreign = [
@@ -191,11 +197,9 @@ test("never sends the api key to another origin", async (t) => {
   ]
 
   for (const url of foreign) {
-    assert.equal(
-      transformRequest(url).headers,
-      undefined,
-      `api key leaked to ${url}`,
-    )
+    const result = transformRequest(url)
+    assert.equal(result.headers, undefined, `headers sent to ${url}`)
+    assert.equal(result.credentials, undefined, `credentials sent to ${url}`)
   }
 })
 

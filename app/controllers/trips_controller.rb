@@ -17,6 +17,7 @@ class TripsController < ApplicationController
     trips_query = Trips::IndexQuery.new(current_user, params)
     @filters = trips_query.filters
     @has_trips = current_user.trips.exists?
+    @can_merge_trips = @has_trips && Trips::Detection::Merge.groups(current_user).any?
     @trip_years = @has_trips ? trips_query.years : []
     @trip_countries = @has_trips ? trips_query.countries : []
     @trips = trips_query.call.with_route_summary
@@ -32,6 +33,7 @@ class TripsController < ApplicationController
     @photo_sources = @trip.photo_sources
     @distance_unit = current_user.safe_settings.distance_unit
     @timezone = current_user.timezone_iana
+    @calendar_dates = Trips::CalendarPage.call(@trip, timezone: @timezone, page: params[:days_page])
     @photos_by_day = @trip.photos_by_day(@timezone)
     @day_notes = @trip.notes.index_by(&:date)
     @day_stats = compute_day_stats
@@ -40,6 +42,7 @@ class TripsController < ApplicationController
     load_video_studio_context
 
     return if @trip.source_imported? && @trip.started_at > Time.current
+    return if @trip.recalculating?
     return unless @trip.calculation_missing?
 
     Trips::CalculateAllJob.perform_later(@trip.id, @distance_unit)

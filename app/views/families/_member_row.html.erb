@@ -56,8 +56,7 @@
                   </div>
                 </div>
                 <% if current_user.owner_of?(family) && member != current_user && !membership&.owner? %>
-                  <%= button_to family_member_path(family, membership),
-                        method: :delete,
+                  <%= link_to family_member_path(family, membership),
                         data: {
                           turbo_confirm: t('families.show.remove_email_from_the_family', email: member.email),
                           turbo_method: :delete

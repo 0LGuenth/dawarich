@@ -12,8 +12,6 @@ describe 'Users API', type: :request do
       consumes 'application/json'
       produces 'application/json'
       security [{ bearer_auth: [] }]
-      parameter name: 'Authorization', in: :header, type: :string, required: true,
-                description: 'Bearer token in the format: Bearer {api_key}'
 
       response '200', 'user found' do
         schema type: :object,
@@ -85,13 +83,11 @@ describe 'Users API', type: :request do
     delete 'Requests deletion of the current user account' do
       tags 'Users'
       description 'On Cloud, sends a confirmation email and returns 202; the account is only deleted ' \
-                  'after the user clicks the confirmation link. On self-hosted, deletes the account ' \
-                  'immediately when the correct password is supplied.'
+                  'after the user opens the emailed link and presses the button on that page. On self-hosted, ' \
+                  'deletes the account immediately when the correct password is supplied.'
       consumes 'application/json'
       produces 'application/json'
       security [{ bearer_auth: [] }]
-      parameter name: 'Authorization', in: :header, type: :string, required: true,
-                description: 'Bearer token in the format: Bearer {api_key}'
       parameter name: :payload, in: :body, required: false, schema: {
         type: :object,
         properties: {

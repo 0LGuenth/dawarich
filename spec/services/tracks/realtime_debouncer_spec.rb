@@ -88,6 +88,17 @@ RSpec.describe Tracks::RealtimeDebouncer do
   end
 
   describe '#clear' do
+    it 'keeps public arrivals separate from matching IDs across batches' do
+      debouncer.trigger(matching_ids: [1, 2])
+      debouncer.trigger(incoming_ids: [3], matching_ids: [3])
+      matching = nil
+      shared = debouncer.clear { |ids| matching = ids }
+
+      expect(shared).to eq([3])
+      expect(matching).to contain_exactly(1, 2, 3)
+      expect { |block| debouncer.clear(&block) }.to yield_with_args([])
+    end
+
     it 'removes the Redis key' do
       debouncer.trigger
 
@@ -100,6 +111,29 @@ RSpec.describe Tracks::RealtimeDebouncer do
       Sidekiq.redis do |redis|
         expect(redis.exists(redis_key)).to eq(0)
       end
+    end
+
+    it 'hands over the API arrivals once' do
+      debouncer.trigger(incoming_ids: [7, 8])
+
+      expect(debouncer.clear).to contain_exactly(7, 8)
+      expect(debouncer.clear).to eq([])
+    end
+
+    it 'still hands over the API arrivals when the job starts after the debounce key expired' do
+      stub_const("#{described_class}::REDIS_KEY_TTL", 1.second)
+      debouncer.trigger(incoming_ids: [7])
+      sleep 1.1
+
+      expect(debouncer.clear).to eq([7])
+    end
+  end
+
+  describe '#keep' do
+    it 'holds arrivals for the next run without scheduling a job' do
+      expect { debouncer.keep([7]) }.not_to have_enqueued_job(Tracks::RealtimeGenerationJob)
+
+      expect(debouncer.clear).to eq([7])
     end
   end
 end

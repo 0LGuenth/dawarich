@@ -59,6 +59,28 @@ class Settings::UsersController < ApplicationController
     end
   end
 
+  # Only new accounts can receive a link. Never reset an existing user's password.
+  def invite
+    return head :forbidden unless helpers.email_password_login_enabled?
+
+    token, digest = Devise.token_generator.generate(User, :reset_password_token)
+    @user = User.new(email: user_params[:email], password: Devise.friendly_token(32),
+                     reset_password_token: digest, reset_password_sent_at: Time.current)
+    unless @user.save
+      return redirect_to settings_users_url,
+                         alert: I18n.t('controllers.settings.users.user_could_not_be_created_to_sentence',
+                                       errors: @user.errors.full_messages.to_sentence),
+                         status: :see_other
+    end
+
+    @invitation_link = edit_user_password_url(reset_password_token: token)
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    response.headers['Content-Security-Policy'] =
+      "default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+    render :invite, layout: false
+  end
+
   def destroy
     @user = User.find(params[:id])
 
@@ -91,6 +113,10 @@ class Settings::UsersController < ApplicationController
 
   def send_password_reset
     @user = User.find(params[:id])
+    unless DawarichSettings.email_configured?
+      return redirect_to settings_user_url(@user), alert: I18n.t('devise.email_not_configured')
+    end
+
     @user.send_reset_password_instructions
 
     redirect_to settings_user_url(@user),

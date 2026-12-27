@@ -180,7 +180,15 @@ RSpec.describe 'POST /api/v1/auth/google', type: :request do
       )
     end
 
+    it 'requires the first administrator to finish setup before auto-registration' do
+      post '/api/v1/auth/google', params: { id_token: 'fake_token' }
+
+      expect(response).to have_http_status(:forbidden)
+      expect(User.unscoped).not_to exist
+    end
+
     it 'creates the user in active status (not pending_payment)' do
+      create(:user, admin: true)
       expect do
         post '/api/v1/auth/google', params: { id_token: 'fake_token' }
       end.to change(User, :count).by(1)
@@ -224,12 +232,12 @@ RSpec.describe 'POST /api/v1/auth/google', type: :request do
       expect(JSON.parse(response.body)['api_key']).to eq(existing.api_key)
     end
 
-    # Released app versions cannot enter a code here; they keep signing in until they can.
-    it 'still signs in an older client that does not announce the capability' do
+    it 'requires OTP even when no capabilities are sent' do
       post '/api/v1/auth/google', params: { id_token: 'fake_token' }
 
-      expect(response).to have_http_status(:ok)
-      expect(JSON.parse(response.body)['api_key']).to eq(existing.api_key)
+      expect(response).to have_http_status(:accepted)
+      expect(response.parsed_body).to include('two_factor_required' => true, 'challenge_token' => be_present)
+      expect(response.parsed_body).not_to have_key('api_key')
     end
   end
 end

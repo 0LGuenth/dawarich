@@ -160,16 +160,14 @@
       <%# Danger zone %>
       <div class="flex gap-2 justify-end">
         <% if !current_user.owner_of?(@family) && @memberships_by_user[current_user.id] %>
-          <%= button_to family_member_path(@family, @memberships_by_user[current_user.id]),
-                method: :delete,
+          <%= link_to family_member_path(@family, @memberships_by_user[current_user.id]),
                 data: { turbo_confirm: t('.are_you_sure_you_want_to_leave_this_family'), turbo_method: :delete },
                 class: "btn btn-ghost btn-xs text-warning" do %>
             <%= t('.leave_family') %>
           <% end %>
         <% end %>
         <% if policy(@family).destroy? %>
-          <%= button_to family_path(@family),
-                method: :delete,
+          <%= link_to family_path(@family),
                 data: { turbo_confirm: t('.delete_this_family_this_cannot_be_undone'), turbo_method: :delete },
                 class: "btn btn-ghost btn-xs text-error" do %>
             <%= icon 'trash-2', class: 'w-3.5 h-3.5' %> <%= t('.delete_family') %>

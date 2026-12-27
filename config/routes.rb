@@ -4,6 +4,7 @@ require 'sidekiq/web'
 
 Rails.application.routes.draw do
   mount ActionCable.server => '/cable'
+  post '/csp-reports', to: Dawarich::CspReports, format: false
   mount Rswag::Api::Engine => '/api-docs'
   mount Rswag::Ui::Engine => '/api-docs'
 
@@ -33,6 +34,8 @@ Rails.application.routes.draw do
     namespace :admin do
       resource :settings, only: %i[show update] do
         post :test_geocoding
+        post :test_map_matching
+        post :backfill_map_matching
       end
     end
   end
@@ -87,12 +90,17 @@ Rails.application.routes.draw do
       collection do
         get 'export'
         post 'import'
+        post 'invite'
         patch 'update_registration_settings'
       end
     end
 
     resource :two_factor, only: %i[show create destroy], controller: 'two_factor' do
       post :verify, on: :member
+    end
+
+    resource :api_key, only: %i[show create] do
+      post :reauthenticate, on: :member
     end
 
     resource :onboarding, only: [:update] do
@@ -121,6 +129,7 @@ Rails.application.routes.draw do
   post 'auth/account_link/email',     to: 'auth/account_links#email_fallback', as: :email_fallback_auth_account_link
 
   get 'users/me/destroy/confirm', to: 'users/destroy_confirmations#show', as: :user_destroy_confirmation
+  post 'users/me/destroy/confirm', to: 'users/destroy_confirmations#create'
 
   get 'trial/upgrade', to: 'trial/upgrades#show', as: :trial_upgrade
   get 'trial/resume', to: 'trial/resume#show', as: :trial_resume
@@ -156,6 +165,7 @@ Rails.application.routes.draw do
     end
   end
   resources :areas, only: %i[create update]
+  resources :place_duplicate_dismissals, only: %i[create destroy], controller: 'places/duplicate_dismissals'
   resources :places, only: %i[index show new edit destroy create update] do
     member do
       patch :confirm
@@ -175,6 +185,10 @@ Rails.application.routes.draw do
   resources :route_videos, only: %i[create destroy]
   resources :notes, only: %i[index new create edit update destroy]
   resources :trips do
+    collection do
+      get :merge, to: 'trips/merges#new'
+      post :merge, to: 'trips/merges#create'
+    end
     member do
       post :recalculate
       post :export
@@ -293,6 +307,17 @@ Rails.application.routes.draw do
     resources :digests, only: %i[index create show destroy], param: :year, as: :users_digests,
                         constraints: { year: /\d{4}/ }
   end
+  get 'users/digests/:year/wrapped', to: 'users/wrapped#show', as: :users_digest_wrapped,
+                                     constraints: { year: /\d{4}/ }
+  patch 'users/digests/:year/wrapped/dismiss', to: 'users/wrapped#dismiss', as: :dismiss_users_digest_wrapped,
+        constraints: { year: /\d{4}/ }
+  get 'users/digests/:year/wrapped/:scene.png',
+      to: 'users/wrapped#image', as: :users_digest_wrapped_image, format: false,
+      constraints: { year: /\d{4}/, scene: /distance|countries|cities|busiest_month|transport|year_over_year|summary/ }
+  get 'shared/digest/:uuid/og.png', to: 'shared/digests#image', as: :shared_users_digest_og,
+                                   format: false, defaults: { card: 'og' }
+  get 'shared/digest/:uuid/story.png', to: 'shared/digests#image', as: :shared_users_digest_story,
+                                      format: false, defaults: { card: 'story' }
   get 'shared/digest/:uuid', to: 'shared/digests#show', as: :shared_users_digest
   patch 'digests/:year/sharing',
         to: 'shared/digests#update',
@@ -310,8 +335,11 @@ Rails.application.routes.draw do
     registrations: 'users/registrations',
     sessions: 'users/sessions',
     passwords: 'users/passwords',
+    unlocks: 'users/unlocks',
     omniauth_callbacks: 'users/omniauth_callbacks'
   }
+
+  resource :first_admin_setup, only: %i[new create], path: 'setup'
 
   post 'users/otp_challenge', to: 'users/otp_challenge#create', as: :user_otp_challenge
 
@@ -465,6 +493,7 @@ Rails.application.routes.draw do
       end
 
       namespace :tiles do
+        get 'hexagons/:z/:x/:y.mvt', to: 'hexagons#show', defaults: { format: :mvt }
         get 'points/:z/:x/:y.mvt', to: 'points#show', defaults: { format: :mvt }
         get 'tracks/:z/:x/:y.mvt', to: 'tracks#show', defaults: { format: :mvt }
         get 'trips/:trip_id/:z/:x/:y.mvt', to: 'trips#show', defaults: { format: :mvt }
@@ -478,6 +507,7 @@ Rails.application.routes.draw do
 
       resources :tracks, only: %i[index show] do
         resources :points, only: [:index], controller: 'tracks/points'
+        resources :segments, only: %i[index update], controller: 'tracks/segments'
       end
 
       resources :timeline, only: [:index]
@@ -495,6 +525,7 @@ Rails.application.routes.draw do
 
       namespace :immich do
         post 'enrich/scan', to: 'enrich#scan'
+        get 'enrich/scan/:scan_id', to: 'enrich#scan_status'
         post 'enrich', to: 'enrich#create'
       end
 
@@ -522,6 +553,7 @@ Rails.application.routes.draw do
       end
 
       resources :notes, only: %i[index show create update destroy]
+      resources :trips, only: %i[index show create update destroy]
       namespace :shared do
         get ':id/trip',   to: 'trips#show'
         get ':id/points', to: 'points#index'

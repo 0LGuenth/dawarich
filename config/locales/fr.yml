@@ -7,11 +7,14 @@ fr:
         intro: "Ces paramètres s'appliquent à toute l'instance. Un paramètre fourni par une variable d'environnement est affiché en lecture seule : supprimez la variable pour le modifier ici."
         save: "Enregistrer les paramètres"
         saving: "Enregistrement…"
+        automatic_provider: "Automatique (%{provider})"
+        inherited_from: "Réglages repris de « %{section} »"
         secret_set: "Une valeur est enregistrée"
         pinned_hint: "Fixé par %{variable}"
         clear_secret: "Effacer la valeur enregistrée"
         unreadable_secret: "Une valeur enregistrée ne peut pas être déchiffrée avec les clés de cette instance. Saisissez-la à nouveau."
         sections_nav: "Sections des paramètres de l'instance"
+        maps: "Cartes"
         nav_pinned: "Défini par une variable d'environnement"
         nav_attention: "Nécessite votre attention"
         geocoding:
@@ -39,9 +42,22 @@ fr:
           locationiq: "Service hébergé. Nécessite une clé d'API."
         points:
           title: "Points"
+        map_matching:
+          title: "Recalage sur le réseau"
+          description: "Aligne les tracés enregistrés imprécis sur les routes et chemins proches. Seul l'affichage des trajets éligibles change ; les points enregistrés et le tracé d'origine restent intacts."
+          example_alt: "Un tracé original imprécis à côté du même tracé aligné sur les rues"
+          original_label: "Tracé original"
+          matched_label: "Tracé recalé"
+          example_caption: "L'original conserve la forme enregistrée. Le tracé recalé suit le réseau praticable proche et peut toujours revenir à l'original."
+          provider_privacy: "Le service choisi reçoit les coordonnées GPS, les horodatages, la précision et le mode de déplacement, y compris pour les points situés dans les zones de confidentialité."
+          test_hint: "Un test réussi sur ChibiGeo consomme une requête."
+          test: "Tester la connexion"
+          testing: "Test en cours…"
         imports:
           title: "Imports"
         fields:
+          geocoding_use_map_matching: "Utiliser les réglages des tracés si aucun géocodeur n’est configuré"
+          geocoding_use_map_matching_hint: "Autoriser Atlas ou ChibiGeo à rechercher des adresses et des lieux. Les coordonnées historiques et importées peuvent être envoyées en dehors du quota de recalage."
           photon_api_host: "Hôte"
           photon_api_key: "Clé d'API"
           photon_api_use_https: "Utiliser HTTPS"
@@ -53,11 +69,21 @@ fr:
           locationiq_api_key: "Clé d'API"
           reverse_geocoding_rps: "Requêtes par seconde"
           store_geodata: "Géocoder immédiatement les nouveaux points"
+          map_matching_provider: "Service de recalage"
+          map_matching_api_key: "Clé API ChibiGeo"
+          atlas_url: "URL d'Atlas"
+          valhalla_url: "URL de Valhalla"
+          map_matching_enabled: "Activer le recalage sur le réseau"
           host_hint: "Nom d'hôte avec port facultatif, par ex. photon.example.com:2322"
           rps_hint: "Laissez vide pour ne pas limiter. Indiquez ce que votre serveur ou votre offre autorise."
           photon_api_language_hint: "Code de langue à deux lettres pour les noms de lieux, ou default pour les noms dans la langue locale. Votre index Photon doit inclure cette langue. Un changement ne s'applique qu'aux nouvelles recherches, et une même ville peut alors apparaître deux fois dans les statistiques."
           api_key_keep_hint: "Laissez vide pour conserver la clé enregistrée."
           store_geodata_hint: "Recherche la ville et le pays à l’ajout de nouveaux points. Les recherches nocturnes continuent si un fournisseur est configuré, même lorsque cette option est désactivée."
+          map_matching_provider_hint: "Le mode automatique reprend Atlas ou ChibiGeo de Photon. Vous pouvez choisir un autre fournisseur. Pour utiliser cette connexion pour les adresses, activez le partage dans Photon."
+          map_matching_api_key_hint: "Laissez vide pour conserver la clé enregistrée."
+          atlas_url_hint: "URL de base HTTP ou HTTPS complète de votre service privé Dawarich Atlas."
+          valhalla_url_hint: "URL de base HTTP ou HTTPS complète de votre service privé Valhalla."
+          map_matching_enabled_hint: "Pour tous les utilisateurs. Seuls les nouveaux points GPS reçus en direct déclenchent le recalage automatique. Pour l’historique et les imports, utilisez « Recaler les anciens trajets » et fixez une limite de requêtes."
           import_max_file_size_mb: "Plus grand fichier lu d’un seul bloc (Mo)"
           kml_max_file_size_mb: "Plus grand fichier KML (Mo)"
           import_max_file_size_mb_hint: "Les fichiers JSON, GeoJSON, TCX et similaires sont lus entièrement en mémoire et y occupent environ trois fois leur taille. N’augmentez cette valeur que si le processus d’import dispose d’assez de mémoire. Par défaut : 512."
@@ -67,7 +93,14 @@ fr:
         pinned: "Refusé : fixé par %{variables}."
         host_invalid: "L'hôte doit être un simple nom d'hôte, avec un port ou un chemin facultatif, sans espaces."
         language_invalid: "La langue doit être un code à deux lettres, comme en ou nl, ou default."
+        photon_key_needs_host: "Indiquez l’hôte Photon avant d’enregistrer une clé API distincte."
         chibigeo_key_required: "ChibiGeo nécessite une clé d'API. Le forfait gratuit Hobby inclut 2 500 requêtes par jour : obtenez votre clé sur chibigeo.com."
+        atlas_url_invalid: "L'URL d'Atlas doit être une URL HTTP ou HTTPS complète, sans identifiants, requête ni fragment."
+        valhalla_url_invalid: "L'URL de Valhalla doit être une URL HTTP ou HTTPS complète, sans identifiants, requête ni fragment."
+        map_matching_provider_invalid: "Choisissez Atlas, ChibiGeo ou Valhalla."
+        map_matching_api_key_required: "Configurez d’abord une clé API ChibiGeo."
+        atlas_url_required: "Définissez une URL d'Atlas avant d'activer le recalage sur le réseau."
+        valhalla_url_required: "Définissez une URL de Valhalla avant d'activer le recalage sur le réseau."
       test_geocoding:
         not_configured: "Aucun fournisseur de géocodage n'est configuré. Enregistrez d'abord un fournisseur."
         success: "Votre fournisseur a résolu les coordonnées de test en : %{place}."
@@ -75,6 +108,19 @@ fr:
         failure: "Échec du test : %{error}"
         rate_limited: "La limite de requêtes du fournisseur est atteinte pour le moment. Réessayez dans un instant."
         paused: "Le fournisseur a refusé les requêtes pour dépassement de sa limite. Elles restent en pause encore %{seconds} s, aucun test n'a donc été envoyé."
+      backfill_map_matching:
+        title: "Recaler les anciens trajets"
+        hint: "Envoyer les trajets non traités d’un utilisateur à %{provider}. Chaque section admissible utilise une requête qui peut être décomptée du quota. Les trajets dépassant le solde restant sont ignorés."
+        user: "Identifiant utilisateur"
+        limit: "Limite de requêtes (1–1 000)"
+        start: "Lancer le recalage"
+        queued: "Traitement mis en attente pour un maximum de %{limit} requêtes."
+        invalid: "Vérifiez l’utilisateur, la limite et les paramètres enregistrés du fournisseur."
+      test_map_matching:
+        not_configured: "Enregistrez l’URL d’Atlas ou de Valhalla, ou la clé API de ChibiGeo."
+        success: "Le service %{version} est prêt pour le recalage sur le réseau."
+        routing_unavailable: "Le service %{version} a répondu, mais sa fonction de routage n'est pas encore prête."
+        failure: "Échec de la connexion (%{error})."
   route_videos:
     route_video:
       download: "Télécharger le MP4"
@@ -597,6 +643,8 @@ fr:
           mon mot de passe
     registrations:
       api_key:
+        reveal: "Afficher la clé API et le code QR"
+        sign_in_again: "Se déconnecter et se reconnecter pour voir la clé"
         current_api_key: Clé API actuelle
         docs: 'Docs :'
         scan_with_dawarich_app: Scanner avec l'application Dawarich
@@ -630,6 +678,8 @@ fr:
         password_confirmation: Confirmation du mot de passe
         current_password: Mot de passe actuel
         required_to_confirm_your_changes: "(obligatoire pour confirmer vos modifications)"
+        oauth_current_password_hint: "(nécessaire uniquement pour modifier votre e-mail ou votre mot de passe. Jamais défini de mot de passe ? Déconnectez-vous et utilisez « Mot de passe oublié ? »)"
+        oauth_current_password_hint_ask_administrator: "(nécessaire uniquement pour modifier votre e-mail ou votre mot de passe. Jamais défini de mot de passe ? Demandez à l'administrateur du serveur d'en définir un dans Paramètres, Utilisateurs.)"
         import_your_data: Importer vos données
         upload_a_zip_file_containing_your_exported_dawarich_data_to: "Téléversez une archive ZIP contenant vos données exportées depuis Dawarich pour restaurer vos points, vos trajets et vos paramètres. Les connexions aux intégrations (Immich, Photoprism, AirTrail, TeslaMate) ne sont pas restaurées ; reconnectez-les dans Paramètres → Intégrations."
         select_zip_archive: Sélectionner une archive ZIP
@@ -667,8 +717,8 @@ fr:
           définitive et supprime toutes vos données. Elle est irréversible.
         this_is_permanent_and_removes_all_your_data_this_cannot_2: Cette action est
           définitive et supprime toutes vos données. Elle est irréversible. Nous vous
-          enverrons un lien de confirmation par e-mail — votre compte ne sera supprimé
-          qu’après avoir cliqué dessus.
+          enverrons par e-mail un lien vers une page de confirmation — votre compte ne sera
+          supprimé qu’une fois que vous aurez cliqué sur le bouton de cette page.
         type_your_email: Veuillez entrer votre adresse e-mail (
         to_confirm: ") pour confirmer."
         enter_your_current_password_to_confirm: Veuillez entrer votre mot de passe
@@ -761,6 +811,7 @@ fr:
         register: S'inscrire
         forgot_your_password: Mot de passe oublié ?
         didn_t_receive_unlock_instructions: Vous n'avez pas reçu l'email de déblocage ?
+        ask_administrator: "Mot de passe oublié ou compte bloqué ? Demandez de l'aide à l'administrateur du serveur."
     unlocks:
       new:
         resend_unlock_instructions: Renvoyer les instructions de déblocage
@@ -2115,6 +2166,18 @@ fr:
         track: Trajet n°
         dist: Dist
         avg: Moyenne
+        map_matching_pending: Amélioration du trajet…
+        map_matching_matched: Recalé sur les routes
+        map_matching_partial: Partiellement recalé
+        map_matching_partial_hint: Certaines portions utilisent le trajet enregistré d'origine.
+        geometry_mode: Géométrie du trajet
+        geometry_original: Original
+        geometry_matched: Recalé
+        geometry_compare: Comparer
+        geometry_original_hint: "Votre enregistrement GPS."
+        geometry_matched_hint: "Suit les routes et les chemins."
+        geometry_loading: "Chargement du trajet…"
+        geometry_error: "Impossible d’afficher le trajet. Réessayez."
         show_points: Afficher les points
         replay: Rejouer
         share: Partager
@@ -2181,6 +2244,9 @@ fr:
       select_place: "Sélectionner %{name}"
       no_results: "Aucun lieu ne correspond à ces filtres."
       duplicates_description: "Les lieux dont les rayons de visite se chevauchent sont regroupés ici. Vérifiez chaque groupe et choisissez le lieu à conserver. Rien ne sera fusionné automatiquement."
+      hide_group: "Masquer le groupe"
+      hidden_groups: "Groupes masqués"
+      restore_group: "Rétablir"
       no_duplicates: "Aucun doublon possible trouvé."
       cluster: "Groupe %{number}"
       distance_reference: "Distances depuis le lieu recommandé : %{name}"
@@ -2199,6 +2265,10 @@ fr:
     cancel_edit: "Annuler"
     place_details: "Détails du lieu"
     close_panel: "Fermer les détails du lieu"
+    visit_conflicts:
+      intro: "Ces lieux ne peuvent pas être fusionnés, car des visites des deux lieux commencent à la même heure. Ouvrez chaque paire, fusionnez les deux visites ou supprimez-en une, puis fusionnez à nouveau les lieux."
+      visit: "Visite #%{id}"
+      unlisted: "Autres paires non affichées ici : %{number}"
     drawer:
       delete_consequences: "Supprimer ce lieu ?\nVisites actives : %{visits}. Elles conservent leur libellé de localisation.\nÉtiquettes de zones de confidentialité : %{privacy_tags}.\nWebhooks dont ce lieu sera retiré : %{webhooks}.\nLes événements de géorepérage sont conservés avec le nom du lieu. Cette action est irréversible."
       source: 'Source :'
@@ -2356,6 +2426,9 @@ fr:
         rebuild_year: "Année"
         all_years: "Toutes les années"
         find_trips: "Trouver les voyages de mon historique"
+        trip_detection: "Détection des voyages"
+        trip_detection_max_days: "Durée maximale d’absence du domicile (jours)"
+        trip_duration_hint: "Les absences plus longues sont ignorées. La limite par défaut est de %{default_days} jours. Si la détection est activée, changer la limite peut modifier ou supprimer les voyages détectés que vous n’avez pas retouchés."
         find_trips_hint: "Cherche dans tout votre historique les voyages avec une nuit hors de chez vous. S’exécute aussi chaque nuit et après chaque import."
         find_trips_off: "Activez d’abord « Trouver les voyages automatiquement » dans Général."
         these_settings_control_how_the_app_groups_your_gps_points: Ces paramètres
@@ -2509,8 +2582,7 @@ fr:
         summary_of_your_last_month_sent_on_the_2nd: Résumé de votre dernier mois,
           envoyé le 2.
         year_end_digest_emails: Courriers annuels
-        receive_an_annual_summary_on_january_2nd_with_your_year: Recevoir un récapitulatif
-          annuel le 2 janvier avec vos réalisations de l'année.
+        receive_an_annual_summary_on_january_2nd_with_your_year: Recevez une notification et un e-mail pour Wrapped le 24 décembre, puis votre bilan annuel le 2 janvier.
         news_updates: Nouvelles et mises à jour
         receive_occasional_emails_about_new_features_and_important_updates: Recevoir
           des emails occasionnels sur les nouvelles fonctionnalités et les mises à
@@ -2549,6 +2621,33 @@ fr:
         trip_detection_feature: "Trouver les voyages automatiquement"
         trip_detection_feature_hint: "Trouve des voyages dans votre historique de positions et les ajoute à vos voyages. Désactiver cette option arrête la recherche et conserve les voyages déjà trouvés. La réactiver relance la recherche immédiatement."
     integrations:
+      location_source:
+        owntracks_recorder_intro: "Continuez à envoyer vos positions à Recorder. Dawarich récupère celles de l’appareil choisi ici."
+        url: "URL de base de %{service}"
+        geopulse_intro: "Utilisez un jeton API GeoPulse en lecture seule pour importer les points GPS de votre compte."
+        reitti_intro: "Utilisez un jeton API Reitti lié à votre appareil ou indiquez son identifiant ci-dessous."
+        token: "Jeton API"
+        keep_token: "Laissez ce champ vide pour conserver le jeton. Saisissez-le à nouveau si l’URL change."
+        device_optional: "Identifiant de l’appareil (facultatif)"
+        api_history_help: "Importer l’historique des positions via la connexion enregistrée. Les points existants ne seront pas dupliqués."
+        start_date: "Date de début (UTC)"
+        username: "Nom d’utilisateur OwnTracks"
+        device: "Identifiant de l’appareil"
+        auth: "Authentification HTTP Basic (facultative)"
+        login: "Identifiant HTTP"
+        password: "Mot de passe HTTP"
+        keep: "Laissez le mot de passe vide pour le conserver. Saisissez-le à nouveau si l’URL ou l’identifiant HTTP change."
+        automatic: "Synchroniser les nouvelles positions toutes les 10 minutes"
+        history: "Historique des positions"
+        history_help: "Importer tous les mois disponibles pour l’appareil enregistré. Les points existants ne seront pas dupliqués."
+        import: "Importer l’historique"
+        restart: "Relancer l’importation"
+        running: "Importation en cours. Actualisez la page pour voir son état."
+        ok: "Historique importé."
+        failed: "Échec de la synchronisation. Testez la connexion enregistrée et réessayez."
+        limit: "Limite de points atteinte. Synchronisation arrêtée."
+        disconnect: "Déconnecter"
+        disconnect_confirm: "Supprimer la connexion et arrêter la synchronisation ? Les points importés seront conservés."
       trek:
         title: "Intégration TREK"
         subtitle: "Importez un itinéraire TREK sélectionné comme voyage Dawarich. TREK reste la source du plan."
@@ -2575,6 +2674,9 @@ fr:
           immich: Immich
           photoprism: PhotoPrism
           airtrail: AirTrail
+          owntracks_recorder: OwnTracks Recorder
+          geopulse: GeoPulse
+          reitti: Reitti
           teslamate: TeslaMateApi
           trek: "TREK"
         status_connected: Connecté
@@ -2712,6 +2814,10 @@ fr:
         user_registration: Inscription de l'utilisateur
         allow_new_users_to_register_via_email_and_password: Autoriser les nouveaux
           utilisateurs à s'inscrire via email et mot de passe
+        invite_user: "Inviter un utilisateur"
+        invite_hint: "Créez un compte et partagez un lien pour que l’utilisateur choisisse son mot de passe. Aucun e-mail ne sera envoyé."
+        create_invite: "Créer un lien d’invitation"
+        invite_instructions: "Copiez ce lien maintenant et transmettez-le en privé au nouvel utilisateur. Il est à usage unique et expire dans %{hours} heures."
         add_new_user: Ajouter un nouvel utilisateur
         search_by_email: Rechercher par email...
         search: Rechercher
@@ -3150,6 +3256,7 @@ fr:
       only_import: Seuls les points de %{name} sur la période sélectionnée seront partagés. Les photos sont exclues.
       unavailable: L’importation sélectionnée n’est plus disponible.
   stats:
+    logarithmic_scale: Échelle logarithmique
     locked_year_card:
       available_on_pro: Disponible sur Pro
       upgrade_to_pro: Passez à Pro
@@ -3161,6 +3268,7 @@ fr:
       distance_traveled: Distance parcourue
       active_days: Jours actifs
       countries_visited: Pays visités
+      density_hint: La chaleur indique la densité des points enregistrés. Les marqueurs proches se regroupent lors du zoom arrière.
       map_summary: Résumé de la carte
       heatmap: carte de chaleur
       points: Points
@@ -3622,41 +3730,6 @@ fr:
         month_year_in_review: Bilan mensuel — %{month} %{year}
         new_country_line: "→ %{country}  (nouveau pays)"
         new_city_line: "→ %{city}  (nouvelle ville)"
-      year_end_digest:
-        your: Votre
-        year_in_review: Année en Revue
-        here_s_your: Voici votre
-        at_a_glance: en un coup d'œil.
-        year_heading: Bilan de l'année %{year}
-        year_intro: Voici votre année %{year} en un coup d'œil.
-        the_numbers: LES NOMBRES
-        distance: Distance
-        countries: Pays
-        cities: Villes
-        activity_heatmap: CARTE DE CHALEUR DE L’ACTIVITÉ
-        none_light_moderate_high_peak: "· aucune ░ faible ▒ modérée ▓ élevée █ maximale"
-        monthly_distance: DISTANCE MENSUELLE
-        top_countries: PRINCIPAUX PAYS
-        vs_previous_year: VS L'ANNÉE PRÉCÉDENTE
-        view_full_insights_rarr: Voir les informations détaillées →
-        share_your_year_rarr: Partagez votre année →
-        you_re_receiving_this_because_yearly_digest_emails_are_on: Vous recevez ce
-          message car les e-mails de résumé annuels sont activés pour votre compte.
-        manage_email_preferences: Gérer vos préférences d'e-mail
-        year_in_review_here_s_your: Année en Revue ──────────────────────────────
-          Voici votre
-        at_a_glance_the_numbers_distance: en un coup d'œil. LES NOMBRES Distance
-        vs_previous_year_distance: VS L'ANNÉE PRÉCÉDENTE Distance
-        view_full_insights: "-> Voir les informations détaillées :"
-        share_your_year: "-> Partagez votre année :"
-        you_re_receiving_this_because_yearly_digest_emails_are_on_2: "─────────────────────────────────────────
-          Vous recevez ce message car les e-mails de résumé annuels sont activés.
-          Gérer vos préférences d'e-mail :"
-        you_re_receiving_this_because_yearly_digest_emails_are_on_3: Vous recevez
-          ce message car les emails de résumé annuel sont activés.
-        manage_email_preferences_2: 'Gérer vos préférences d''email :'
-        year_in_review_title: "Votre année %{year} en revue"
-        year_at_a_glance: "Voici votre année %{year} en un coup d'œil."
   users_mailer:
     account_destroy_confirmation:
       confirm_account_deletion: Confirmer la suppression de votre compte
@@ -4400,7 +4473,6 @@ fr:
       created: Lieu créé avec succès !
       updated: Lieu mis à jour avec succès
       merged: '« %{duplicate} » a été fusionné avec « %{survivor} ».'
-      merge_visit_conflict: "Ces lieux ne peuvent pas être fusionnés car la visite #%{first_id} et la visite #%{second_id} commencent toutes deux à %{started_at}. Supprimez d'abord l'une d'elles."
     points:
       no_points_selected: Aucun point sélectionné.
       points_were_successfully_destroyed: Les points ont été supprimés avec succès.
@@ -4931,6 +5003,8 @@ fr:
         unconfirmed: "Mises à jour de localisation non confirmées : %{count}. Immich traite peut-être encore les modifications. Vérifiez ses tâches de métadonnées et l’autorisation asset.read de votre clé API. Pour les bibliothèques externes, Immich doit pouvoir écrire les fichiers annexes XMP : un montage en lecture seule ou les permissions des fichiers peuvent empêcher l’enregistrement. Après correction, relancez la recherche avant de réessayer."
         http_code_message: 'HTTP %{code} : %{message}'
       enrich_scan:
+        busy: Une analyse Immich est déjà en cours.
+        limit_reached: Limite atteinte. Choisissez une période plus courte et réessayez.
         failed_to_fetch_photos_from_immich: Impossible de récupérer les photos d'Immich
       import_geodata:
         import_was_not_created: L'importation n'a pas été créée
@@ -5386,14 +5460,15 @@ fr:
       failed_to_load_areas: Échec du chargement des zones
       failed_to_load_tracks: Échec du chargement des trajets
       failed_to_load_track_details: Échec du chargement des détails du trajet
+      failed_to_load_visits: "Échec du chargement des visites"
+      failed_to_load_places: "Échec du chargement des lieux"
       failed_to_load_flights: Échec du chargement des vols
       failed_to_load_anomalies: Échec du chargement des anomalies
       cannot_update_recalculation_is_already_in_progress: 'Impossible de mettre à
         jour : le recalcul est déjà en cours'
       reloading_map_data_with_new_settings: Rechargement des données de carte avec
         les nouveaux paramètres...
-      api_key_not_available_please_reload_the_page: Clé API non disponible ; veuillez
-        recharger la page.
+      session_ended_please_reload_the_page: Votre session a pris fin. Rechargez la page pour vous reconnecter.
       click_on_the_map_to_place_a_visit_esc_to: Cliquez sur la carte pour placer une
         visite (Esc pour annuler)
       visit_creation_modal_not_available: Fenêtre de création de visite non disponible
@@ -5493,6 +5568,7 @@ fr:
       services_civic: Services et civiques
       urban_amenities: Confort urbain
     common:
+      reload: Recharger
       add_row: Ajouter une ligne
       and: et
       cancel: Annuler
@@ -5760,6 +5836,8 @@ fr:
       compression_failed: Impossible de compresser %{name}, téléversement en tant
         que tel.
       error: 'Erreur lors du téléversement de %{name}: %{error}'
+      too_large: Ce fichier est trop volumineux. Choisissez un fichier plus petit.
+      daily_limit: Limite quotidienne de téléversement atteinte. Réessayez plus tard.
       file_size_limit: La taille maximale autorisée pour les fichiers a été dépassée.
         Les utilisateurs d'essai ne peuvent téléverser que des fichiers jusqu'à 10Mo.
       import_limit: Le nombre maximal d'importations atteint. Les utilisateurs d'essai
@@ -6098,6 +6176,7 @@ fr:
       pm: PM
   ux_p2:
     import:
+      csv_batch_error: "Lots en échec : %{batches}. Le traitement du CSV est incomplet. Points enregistrés : %{saved}. Vérifiez le fichier et renvoyez-le. Les points existants seront ignorés."
       failed_reason_in_list: "L'import n'a pas pu se terminer. Ouvrez-le pour voir la référence et la marche à suivre."
       format_error: Le format du fichier n’a pas pu être lu. Vérifiez le fichier et les formats acceptés.
       failed_reason: L’importation n’a pas pu aboutir. Vous pouvez envoyer le fichier à nouveau.

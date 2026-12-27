@@ -153,17 +153,6 @@ export class BaseLayer {
 
 // Vector-tile layers live here, not in their own file: the protected
 // spec/regressions harnesses load base_layer.js and the tile layers alone.
-// FNV-1a over the api key: a non-secret cache partitioner keying URL-based
-// caches per user — auth itself travels only in the Authorization header
-// (map-level transformRequest covers every /api/v1/tiles/ path).
-function cachePartitioner(value) {
-  let hash = 0x811c9dc5
-  for (let i = 0; i < value.length; i++) {
-    hash ^= value.charCodeAt(i)
-    hash = Math.imul(hash, 0x01000193)
-  }
-  return (hash >>> 0).toString(16)
-}
 
 /**
  * A layer drawn from vector tiles. Subclasses name their tile endpoint with
@@ -175,7 +164,10 @@ export class VectorTileLayer extends BaseLayer {
     super(map, options)
     this.startAt = options.startAt || null
     this.endAt = options.endAt || null
-    this.apiKey = options.apiKey || null
+    // Tiles authenticate with the session cookie, so the URL is what keeps
+    // accounts apart in the browser's HTTP cache: `u` carries the user's
+    // non-secret cache scope (User#client_cache_scope).
+    this.cacheScope = options.cacheScope || null
     this.importId = options.importId || null
     this.onTileError = options.onTileError || null
     this.flightWindows = []
@@ -186,7 +178,8 @@ export class VectorTileLayer extends BaseLayer {
 
   add(data, beforeId = null) {
     super.add(data, beforeId)
-    if (this.flightWindows.length) this._applyFlightFilter()
+    if (this.flightWindows.length || this.excludedFeatureId != null)
+      this._applyTileFilter()
     this._tileErrorReported = false
     this._watchTileErrors()
   }
@@ -196,6 +189,10 @@ export class VectorTileLayer extends BaseLayer {
     super.remove()
   }
 
+  getSourceIds() {
+    return [this.sourceId]
+  }
+
   // A failed tile fetch (timeout, throttle, expired session) reaches the page
   // only as a map `error` event. Unwatched, the layer renders nothing and the
   // user sees an empty map with no explanation.
@@ -203,7 +200,7 @@ export class VectorTileLayer extends BaseLayer {
     if (this._tileErrorHandler || !this.onTileError) return
 
     this._tileErrorHandler = (event) => {
-      if (event?.sourceId !== this.sourceId) return
+      if (!this.getSourceIds().includes(event?.sourceId)) return
       if (!this._isTileFailure(event)) return
       // One pan fails a whole screenful of tiles; report the episode once.
       if (this._tileErrorReported) return
@@ -227,10 +224,10 @@ export class VectorTileLayer extends BaseLayer {
 
   setFlightWindows(windows = []) {
     this.flightWindows = windows
-    this._applyFlightFilter()
+    this._applyTileFilter()
   }
 
-  _applyFlightFilter() {
+  _applyTileFilter() {
     const [startProperty, endProperty] = this.flightBounds
     const masked = this.flightWindows.map(([start, end]) => [
       "all",
@@ -238,6 +235,9 @@ export class VectorTileLayer extends BaseLayer {
       // An aggregate is hidden only if every constituent feature is in the window.
       ["<=", ["get", endProperty], end],
     ])
+    if (this.excludedFeatureId != null) {
+      masked.push(["==", ["get", "id"], this.excludedFeatureId])
+    }
     const filter = masked.length ? ["!", ["any", ...masked]] : null
     for (const layerId of this.getLayerIds()) {
       if (this.map.getLayer(layerId)) this.map.setFilter(layerId, filter)
@@ -312,8 +312,7 @@ export class VectorTileLayer extends BaseLayer {
     if (endAt) params.set("end_at", endAt)
     if (this.importId) params.set("import_id", this.importId)
     this._appendTileParams(params)
-    // Never the raw api key: the Bearer header authenticates (transformRequest)
-    if (this.apiKey) params.set("u", cachePartitioner(this.apiKey))
+    if (this.cacheScope) params.set("u", this.cacheScope)
 
     const query = params.toString()
     const path = `/api/v1/tiles/${this.tileKind}/{z}/{x}/{y}.mvt`

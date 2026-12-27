@@ -6,11 +6,14 @@ de:
         intro: "Diese Einstellungen gelten für die gesamte Instanz. Eine Einstellung, die über eine Umgebungsvariable gesetzt ist, wird schreibgeschützt angezeigt: Entferne die Variable, um sie hier zu bearbeiten."
         save: "Einstellungen speichern"
         saving: "Wird gespeichert…"
+        automatic_provider: "Automatisch (%{provider})"
+        inherited_from: "Einstellungen aus „%{section}“"
         secret_set: "Ein Wert ist hinterlegt"
         pinned_hint: "Festgelegt durch %{variable}"
         clear_secret: "Gespeicherten Wert löschen"
         unreadable_secret: "Ein gespeicherter Wert lässt sich mit den Schlüsseln dieser Instanz nicht entschlüsseln. Gib ihn erneut ein."
         sections_nav: "Bereiche der Instanz-Einstellungen"
+        maps: "Karten"
         nav_pinned: "Durch eine Umgebungsvariable festgelegt"
         nav_attention: "Erfordert Aufmerksamkeit"
         geocoding:
@@ -38,9 +41,22 @@ de:
           locationiq: "Gehosteter Dienst. Benötigt einen API-Schlüssel."
         points:
           title: "Punkte"
+        map_matching:
+          title: "Map-Matching"
+          description: "Richtet ungenaue aufgezeichnete Wege an nahe gelegenen Straßen und Wegen aus. Es ändert sich nur die Darstellung geeigneter Tracks; aufgezeichnete Punkte und der ursprüngliche Pfad bleiben unverändert."
+          example_alt: "Ein ungenauer Originalpfad neben demselben, an Straßen ausgerichteten Pfad"
+          original_label: "Originalpfad"
+          matched_label: "Angepasster Pfad"
+          example_caption: "Das Original behält die aufgezeichnete Form. Der angepasste Pfad folgt dem nahe gelegenen Wegenetz und kann jederzeit auf das Original zurückfallen."
+          provider_privacy: "Der gewählte Dienst erhält GPS-Koordinaten, Zeitstempel, Genauigkeit und Fortbewegungsart, auch für Punkte innerhalb von Privatzonen."
+          test_hint: "Ein erfolgreicher ChibiGeo-Test verbraucht eine Anfrage."
+          test: "Verbindung testen"
+          testing: "Wird getestet…"
         imports:
           title: "Importe"
         fields:
+          geocoding_use_map_matching: "Ohne eigenen Geocoder die Einstellungen der Routenanpassung verwenden"
+          geocoding_use_map_matching_hint: "Atlas oder ChibiGeo für Adressen und die Ortssuche zulassen. Dabei können ältere und importierte Koordinaten außerhalb des Anfragelimits für die Track-Verarbeitung gesendet werden."
           photon_api_host: "Host"
           photon_api_key: "API-Schlüssel"
           photon_api_use_https: "HTTPS verwenden"
@@ -52,11 +68,21 @@ de:
           locationiq_api_key: "API-Schlüssel"
           reverse_geocoding_rps: "Anfragen pro Sekunde"
           store_geodata: "Neue Punkte sofort geokodieren"
+          map_matching_provider: "Anbieter für Map-Matching"
+          map_matching_api_key: "ChibiGeo-API-Schlüssel"
+          atlas_url: "Atlas-URL"
+          valhalla_url: "Valhalla-URL"
+          map_matching_enabled: "Map-Matching aktivieren"
           host_hint: "Hostname mit optionalem Port, z. B. photon.example.com:2322"
           rps_hint: "Leer lassen für kein Limit. Trage ein, was dein Server oder Tarif erlaubt."
           photon_api_language_hint: "Sprachcode aus zwei Buchstaben für Ortsnamen oder default für Namen in der Landessprache. Dein Photon-Index muss diese Sprache enthalten. Eine Änderung gilt nur für neue Abfragen, danach kann eine Stadt in der Statistik doppelt erscheinen."
           api_key_keep_hint: "Leer lassen, um den gespeicherten Schlüssel zu behalten."
           store_geodata_hint: "Ermittelt Stadt und Land beim Hinzufügen neuer Punkte. Nächtliche Abfragen laufen bei konfiguriertem Anbieter auch dann weiter, wenn diese Option ausgeschaltet ist."
+          map_matching_provider_hint: "Automatisch übernimmt Atlas oder ChibiGeo von Photon. Sie können einen anderen Anbieter wählen. Aktivieren Sie unter Photon die gemeinsame Nutzung für die Adresssuche."
+          map_matching_api_key_hint: "Leer lassen, um den gespeicherten Schlüssel zu behalten."
+          atlas_url_hint: "Vollständige HTTP- oder HTTPS-Basis-URL deines privaten Dawarich-Atlas-Dienstes."
+          valhalla_url_hint: "Vollständige HTTP- oder HTTPS-Basis-URL deines privaten Valhalla-Dienstes."
+          map_matching_enabled_hint: "Für alle Nutzer. Nur neue GPS-Punkte in Echtzeit starten die automatische Verarbeitung. Für ältere Tracks und Importe „Ältere Tracks verarbeiten“ wählen und ein Anfragelimit festlegen."
           import_max_file_size_mb: "Größte Datei, die am Stück gelesen wird (MB)"
           kml_max_file_size_mb: "Größte KML-Datei (MB)"
           import_max_file_size_mb_hint: "JSON-, GeoJSON-, TCX- und ähnliche Dateien werden vollständig in den Speicher gelesen und belegen dort etwa das Dreifache ihrer Größe. Erhöhe den Wert nur, wenn der Import-Worker genug Speicher hat. Standard: 512."
@@ -66,7 +92,14 @@ de:
         pinned: "Abgelehnt: festgelegt durch %{variables}."
         host_invalid: "Der Host muss ein reiner Hostname mit optionalem Port oder Pfad sein, ohne Leerzeichen."
         language_invalid: "Die Sprache muss ein Code aus zwei Buchstaben wie en oder nl sein oder default."
+        photon_key_needs_host: "Gib den Photon-Host an, bevor du einen eigenen API-Schlüssel speicherst."
         chibigeo_key_required: "ChibiGeo benötigt einen API-Schlüssel. Der kostenlose Hobby-Tarif umfasst 2.500 Abfragen pro Tag – deinen Schlüssel bekommst du auf chibigeo.com."
+        atlas_url_invalid: "Die Atlas-URL muss eine vollständige HTTP- oder HTTPS-URL ohne Zugangsdaten, Abfrage oder Fragment sein."
+        valhalla_url_invalid: "Die Valhalla-URL muss eine vollständige HTTP- oder HTTPS-URL ohne Zugangsdaten, Abfrage oder Fragment sein."
+        map_matching_provider_invalid: "Wähle Atlas, ChibiGeo oder Valhalla."
+        map_matching_api_key_required: "Gib zuerst einen ChibiGeo-API-Schlüssel ein."
+        atlas_url_required: "Lege eine Atlas-URL fest, bevor du Map-Matching aktivierst."
+        valhalla_url_required: "Lege eine Valhalla-URL fest, bevor du Map-Matching aktivierst."
       test_geocoding:
         not_configured: "Es ist kein Geokodierungsanbieter konfiguriert. Speichere zuerst einen Anbieter."
         success: "Dein Anbieter hat die Testkoordinaten aufgelöst zu: %{place}."
@@ -74,6 +107,19 @@ de:
         failure: "Test fehlgeschlagen: %{error}"
         rate_limited: "Das Anfragelimit des Anbieters ist gerade ausgeschöpft. Versuche es gleich noch einmal."
         paused: "Der Anbieter hat Abfragen wegen seines Limits abgelehnt. Sie pausieren noch %{seconds} s, deshalb wurde kein Test gesendet."
+      backfill_map_matching:
+        title: "Ältere Tracks verarbeiten"
+        hint: "Unbearbeitete Tracks eines Nutzers an %{provider} senden. Jeder geeignete Abschnitt benötigt eine Anfrage und kann Kontingent verbrauchen. Tracks über dem Restlimit werden übersprungen."
+        user: "Nutzer-ID"
+        limit: "Anfragelimit (1–1.000)"
+        start: "Zuordnung starten"
+        queued: "Verarbeitung mit bis zu %{limit} Anfragen eingeplant."
+        invalid: "Prüfe Nutzer, Anfragelimit und gespeicherte Anbietereinstellungen."
+      test_map_matching:
+        not_configured: "Speichere zuerst die Atlas- oder Valhalla-URL oder den ChibiGeo-API-Schlüssel."
+        success: "Der Dienst %{version} ist für Map-Matching bereit."
+        routing_unavailable: "Der Dienst %{version} hat geantwortet, aber die Routing-Funktion ist noch nicht bereit."
+        failure: "Verbindung fehlgeschlagen (%{error})."
   route_videos:
     route_video:
       download: "MP4 herunterladen"
@@ -189,6 +235,8 @@ de:
         send_me_reset_password_instructions: Reset-Anweisungen senden
     registrations:
       api_key:
+        reveal: "API-Schlüssel und QR-Code anzeigen"
+        sign_in_again: "Abmelden und erneut anmelden, um den Schlüssel anzuzeigen"
         current_api_key: Aktueller API-Schlüssel
         docs: 'Dokumentation:'
         scan_with_dawarich_app: Mit Dawarich-App scannen
@@ -216,6 +264,8 @@ de:
         password_confirmation: Passwortbestätigung
         current_password: Aktuelles Passwort
         required_to_confirm_your_changes: "(erforderlich, um deine Änderungen zu bestätigen)"
+        oauth_current_password_hint: "(nur nötig, um E-Mail oder Passwort zu ändern. Noch kein Passwort gesetzt? Melde dich ab und nutze „Passwort vergessen?“)"
+        oauth_current_password_hint_ask_administrator: "(nur nötig, um E-Mail oder Passwort zu ändern. Noch kein Passwort gesetzt? Bitte die Administration des Servers, eins unter Einstellungen, Benutzer zu setzen.)"
         import_your_data: Daten importieren
         upload_a_zip_file_containing_your_exported_dawarich_data_to: "Lade eine ZIP-Datei mit deinen exportierten Dawarich-Daten hoch, um deine Punkte, Reisen und Einstellungen wiederherzustellen. Verbindungen zu Integrationen (Immich, Photoprism, AirTrail, TeslaMate) werden nicht wiederhergestellt; verbinde sie unter Einstellungen → Integrationen neu."
         select_zip_archive: ZIP-Archiv auswählen
@@ -239,7 +289,7 @@ de:
         cancel_my_account: Mein Konto löschen
         delete_your_account: Dein Konto löschen
         this_is_permanent_and_removes_all_your_data_this_cannot: Dies ist endgültig und entfernt alle deine Daten. Dies kann nicht rückgängig gemacht werden.
-        this_is_permanent_and_removes_all_your_data_this_cannot_2: Dies ist endgültig und entfernt alle deine Daten. Dies kann nicht rückgängig gemacht werden. Wir senden dir eine E-Mail mit einem Link zur Bestätigung — dein Konto wird nur gelöscht, nachdem du den Link anklickst.
+        this_is_permanent_and_removes_all_your_data_this_cannot_2: Dies ist endgültig und entfernt alle deine Daten. Dies kann nicht rückgängig gemacht werden. Wir senden dir eine E-Mail mit einem Link zu einer Bestätigungsseite — dein Konto wird erst gelöscht, wenn du dort auf die Schaltfläche klickst.
         type_your_email: Gib deine E-Mail-Adresse ein (
         to_confirm: ") zur Bestätigung"
         enter_your_current_password_to_confirm: Gib dein aktuelles Passwort ein, um zu bestätigen
@@ -324,6 +374,7 @@ de:
         register: Registrieren
         forgot_your_password: Passwort vergessen?
         didn_t_receive_unlock_instructions: Keine Entsperranweisungen erhalten?
+        ask_administrator: "Passwort vergessen oder Konto gesperrt? Wende dich an die Administration des Servers."
     unlocks:
       new:
         resend_unlock_instructions: Entsperranweisungen erneut senden
@@ -1432,6 +1483,18 @@ de:
         track: 'Track #'
         dist: Dist
         avg: Avg
+        map_matching_pending: Route wird verbessert…
+        map_matching_matched: An Straßen angepasst
+        map_matching_partial: Teilweise angepasst
+        map_matching_partial_hint: Einige Abschnitte verwenden den ursprünglich aufgezeichneten Pfad.
+        geometry_mode: Routengeometrie
+        geometry_original: Original
+        geometry_matched: Angepasst
+        geometry_compare: Vergleich
+        geometry_original_hint: "Deine GPS-Aufzeichnung."
+        geometry_matched_hint: "Folgt Straßen und Wegen."
+        geometry_loading: "Route wird geladen…"
+        geometry_error: "Route konnte nicht angezeigt werden. Versuche es erneut."
         show_points: Punkte anzeigen
         replay: Wiedergabe
         share: Teilen
@@ -1496,6 +1559,9 @@ de:
       select_place: "%{name} auswählen"
       no_results: "Keine Orte entsprechen diesen Filtern."
       duplicates_description: "Orte mit überlappenden Besuchsradien werden hier gruppiert. Prüfe jede Gruppe und wähle den Ort, der erhalten bleiben soll. Es wird nichts automatisch zusammengeführt."
+      hide_group: "Gruppe ausblenden"
+      hidden_groups: "Ausgeblendete Gruppen"
+      restore_group: "Einblenden"
       no_duplicates: "Keine möglichen Duplikate gefunden."
       cluster: "Gruppe %{number}"
       distance_reference: "Entfernungen vom empfohlenen Ort: %{name}"
@@ -1514,6 +1580,10 @@ de:
     cancel_edit: "Abbrechen"
     place_details: "Ortsdetails"
     close_panel: "Ortsdetails schließen"
+    visit_conflicts:
+      intro: "Diese Orte können nicht zusammengeführt werden, weil Besuche an beiden Orten zur selben Zeit beginnen. Öffne jedes Paar, führe die beiden Besuche zusammen oder lösche einen davon und führe die Orte dann erneut zusammen."
+      visit: "Besuch #%{id}"
+      unlisted: "Weitere Paare, die hier nicht angezeigt werden: %{number}"
     drawer:
       delete_consequences: "Diesen Ort löschen?\nAktive Besuche: %{visits}. Ihre Ortsbezeichnung bleibt erhalten.\nTags mit Privatsphärezone: %{privacy_tags}.\nWebhooks, aus denen dieser Ort entfernt wird: %{webhooks}.\nGeofencing-Ereignisse bleiben mit dem Ortsnamen erhalten. Dies kann nicht rückgängig gemacht werden."
       source: 'Quelle:'
@@ -1660,6 +1730,9 @@ de:
         rebuild_year: "Jahr"
         all_years: "Alle Jahre"
         find_trips: "Reisen in meinem Verlauf finden"
+        trip_detection: "Reiseerkennung"
+        trip_detection_max_days: "Maximale Abwesenheit von zu Hause (Tage)"
+        trip_duration_hint: "Längere Abwesenheiten werden übersprungen. Der Standardwert beträgt %{default_days} Tage. Bei aktiver Erkennung kann ein neuer Grenzwert unbearbeitete, automatisch erkannte Reisen ändern oder entfernen."
         find_trips_hint: "Sucht im gesamten Verlauf nach Reisen mit Übernachtung fern von zu Hause. Läuft außerdem jede Nacht und nach Importen."
         find_trips_off: "Schalte zuerst „Reisen automatisch finden“ unter Allgemein ein."
         these_settings_control_how_the_app_groups_your_gps_points: Diese Einstellungen steuern, wie die App deine GPS-Punkte in Aufenthalte zu Orten gruppieren wird.
@@ -1772,7 +1845,7 @@ de:
         monthly_digest_emails: Monatliche Zusammenfassung per E-Mail
         summary_of_your_last_month_sent_on_the_2nd: Zusammenfassung des vergangenen Monats, die jeweils am 2. versendet wird.
         year_end_digest_emails: Jahreszusammenfassung per E-Mail
-        receive_an_annual_summary_on_january_2nd_with_your_year: Erhalte eine jährliche Zusammenfassung am 2. Januar mit einem Überblick über dein Jahr.
+        receive_an_annual_summary_on_january_2nd_with_your_year: Erhalte am 24. Dezember eine Benachrichtigung und eine E-Mail zu Wrapped und am 2. Januar deinen Jahresrückblick.
         news_updates: Nachrichten & Updates
         receive_occasional_emails_about_new_features_and_important_updates: Erhalte gelegentliche E-Mails zu neuen Funktionen und wichtigen Updates
         send_test_email: Test-E-Mail senden
@@ -1803,6 +1876,33 @@ de:
         trip_detection_feature: "Reisen automatisch finden"
         trip_detection_feature_hint: "Findet Reisen in deinem Standortverlauf und fügt sie zu deinen Reisen hinzu. Wenn du es ausschaltest, wird nicht mehr gesucht und bereits gefundene Reisen bleiben erhalten. Wenn du es wieder einschaltest, wird sofort erneut gesucht."
     integrations:
+      location_source:
+        owntracks_recorder_intro: "Sende Standorte weiter an Recorder. Dawarich ruft sie für das hier gewählte Gerät ab."
+        url: "Basis-URL von %{service}"
+        geopulse_intro: "Verwende ein schreibgeschütztes GeoPulse-API-Token, um GPS-Punkte deines Kontos zu importieren."
+        reitti_intro: "Verwende ein Reitti-API-Token für dein Gerät oder gib unten die Geräte-ID ein."
+        token: "API-Token"
+        keep_token: "Leer lassen, um das Token zu behalten. Bei einer URL-Änderung erneut eingeben."
+        device_optional: "Geräte-ID (optional)"
+        api_history_help: "Standortverlauf über die gespeicherte Verbindung importieren. Vorhandene Punkte werden nicht dupliziert."
+        start_date: "Startdatum (UTC)"
+        username: "OwnTracks-Benutzername"
+        device: "Geräte-ID"
+        auth: "HTTP-Basisauthentifizierung (optional)"
+        login: "HTTP-Benutzername"
+        password: "HTTP-Passwort"
+        keep: "Leer lassen, um das Passwort zu behalten. Bei Änderung der URL oder des HTTP-Benutzernamens erneut eingeben."
+        automatic: "Neue Standorte alle 10 Minuten synchronisieren"
+        history: "Standortverlauf"
+        history_help: "Alle verfügbaren Monate des gespeicherten Geräts importieren. Vorhandene Punkte werden nicht dupliziert."
+        import: "Verlauf importieren"
+        restart: "Import neu starten"
+        running: "Import läuft. Aktualisiere die Seite, um den Status zu prüfen."
+        ok: "Verlauf importiert."
+        failed: "Synchronisierung fehlgeschlagen. Teste die gespeicherte Verbindung und versuche es erneut."
+        limit: "Punktelimit erreicht. Synchronisierung angehalten."
+        disconnect: "Trennen"
+        disconnect_confirm: "Verbindung entfernen und Synchronisierung stoppen? Importierte Punkte bleiben erhalten."
       trek:
         title: "TREK-Integration"
         subtitle: "Importiere einen ausgewählten TREK-Reiseplan als Dawarich-Reise. TREK bleibt die Quelle des Plans."
@@ -1829,6 +1929,9 @@ de:
           immich: Immich
           photoprism: PhotoPrism
           airtrail: AirTrail
+          owntracks_recorder: OwnTracks Recorder
+          geopulse: GeoPulse
+          reitti: Reitti
           teslamate: TeslaMateApi
           trek: "TREK"
         status_connected: Verbunden
@@ -1930,6 +2033,10 @@ de:
       index:
         user_registration: Benutzerregistrierung
         allow_new_users_to_register_via_email_and_password: Erlaube neuen Benutzern, sich über E-Mail und Passwort zu registrieren
+        invite_user: "Benutzer einladen"
+        invite_hint: "Erstelle ein Konto und teile den Link, damit der Benutzer sein Passwort selbst festlegen kann. Es wird keine E-Mail verschickt."
+        create_invite: "Einladungslink erstellen"
+        invite_instructions: "Kopiere den Link jetzt und teile ihn vertraulich mit dem neuen Benutzer. Er gilt einmal und läuft nach %{hours} Stunden ab."
         add_new_user: Neuen Benutzer hinzufügen
         search_by_email: Nach E-Mail suchen...
         search: Suche
@@ -2328,6 +2435,7 @@ de:
       only_import: Nur Punkte aus %{name} im gewählten Zeitraum werden geteilt. Fotos sind ausgeschlossen.
       unavailable: Der gewählte Import ist nicht mehr verfügbar.
   stats:
+    logarithmic_scale: Logarithmische Skala
     locked_year_card:
       available_on_pro: Verfügbar auf Pro
       upgrade_to_pro: Auf Pro upgraden
@@ -2339,6 +2447,7 @@ de:
       distance_traveled: Gefahrene Strecke
       active_days: Aktive Tage
       countries_visited: Besuchte Länder
+      density_hint: Die Farbe zeigt die Dichte der aufgezeichneten Punkte. Beim Herauszoomen werden benachbarte Punkte gruppiert.
       map_summary: Kartenzusammenfassung
       heatmap: Heatmap
       points: Punkte
@@ -2765,26 +2874,6 @@ de:
         month_year_in_review: Dein %{month} %{year} im Rückblick
         new_country_line: "→ %{country}  (neues Land)"
         new_city_line: "→ %{city}  (neue Stadt)"
-      year_end_digest:
-        year_in_review_title: Dein Jahresrückblick %{year}
-        year_at_a_glance: Dein Jahr %{year} auf einen Blick.
-        the_numbers: DIE ZAHLEN
-        distance: Entfernung
-        countries: Länder
-        cities: Städte
-        activity_heatmap: AKTIVITÄTS-HEATMAP
-        none_light_moderate_high_peak: "· keine ░ gering ▒ mittel ▓ hoch █ Spitze"
-        monthly_distance: MONATLICHE ENTFERNUNG
-        top_countries: TOP LÄNDER
-        vs_previous_year: IM VERGLEICH ZUM VORJAHR
-        view_full_insights_rarr: Vollständige Einblicke →
-        share_your_year_rarr: Dein Jahr teilen →
-        you_re_receiving_this_because_yearly_digest_emails_are_on: Du erhältst diese E-Mail, weil jährliche Zusammenfassungen für dein Konto aktiviert sind.
-        manage_email_preferences: E-Mail-Einstellungen verwalten
-        view_full_insights: "-> Vollständige Einblicke:"
-        share_your_year: "-> Dein Jahr teilen:"
-        you_re_receiving_this_because_yearly_digest_emails_are_on_3: Du erhältst diese E-Mail, weil jährliche Zusammenfassungen aktiviert sind.
-        manage_email_preferences_2: 'E-Mail-Einstellungen verwalten:'
   users_mailer:
     account_destroy_confirmation:
       confirm_account_deletion: Konto löschen bestätigen
@@ -3526,7 +3615,6 @@ de:
       created: Ort erfolgreich erstellt!
       updated: Ort erfolgreich aktualisiert!
       merged: '„%{duplicate}“ wurde mit „%{survivor}“ zusammengeführt.'
-      merge_visit_conflict: "Diese Orte können nicht zusammengeführt werden, weil Besuch #%{first_id} und Besuch #%{second_id} beide um %{started_at} beginnen. Lösche zuerst einen davon."
     points:
       no_points_selected: Keine Punkte ausgewählt.
       points_were_successfully_destroyed: Punkte wurden erfolgreich gelöscht.
@@ -3928,6 +4016,8 @@ de:
         unconfirmed: "Noch nicht bestätigte Standortaktualisierungen: %{count}. Immich verarbeitet die Änderungen möglicherweise noch. Prüfe die Metadatenaufträge und die Berechtigung asset.read deines API-Schlüssels. Bei externen Bibliotheken muss Immich XMP-Begleitdateien schreiben können: Schreibgeschützte Einbindungen oder Dateiberechtigungen können das Speichern verhindern. Suche nach der Behebung erneut, bevor du es noch einmal versuchst."
         http_code_message: 'HTTP %{code}: %{message}'
       enrich_scan:
+        busy: Ein Immich-Scan läuft bereits.
+        limit_reached: Scanlimit erreicht. Wähle einen kürzeren Zeitraum und versuche es erneut.
         failed_to_fetch_photos_from_immich: Fehler beim Abrufen der Fotos von Immich
       import_geodata:
         import_was_not_created: Import wurde nicht erstellt
@@ -4249,11 +4339,13 @@ de:
       failed_to_load_areas: Gebiete konnten nicht geladen werden
       failed_to_load_tracks: Tracks konnten nicht geladen werden
       failed_to_load_track_details: Track-Details konnten nicht geladen werden
+      failed_to_load_visits: "Aufenthalte konnten nicht geladen werden"
+      failed_to_load_places: "Orte konnten nicht geladen werden"
       failed_to_load_flights: Flüge konnten nicht geladen werden
       failed_to_load_anomalies: Anomalien konnten nicht geladen werden
       cannot_update_recalculation_is_already_in_progress: 'Aktualisierung nicht möglich: Eine Neuberechnung läuft bereits.'
       reloading_map_data_with_new_settings: Kartendaten werden mit den neuen Einstellungen neu geladen...
-      api_key_not_available_please_reload_the_page: API-Schlüssel nicht verfügbar; bitte die Seite neu laden.
+      session_ended_please_reload_the_page: Die Sitzung ist beendet. Bitte die Seite neu laden, um sich erneut anzumelden.
       click_on_the_map_to_place_a_visit_esc_to: Klicke auf die Karte, um einen Aufenthalt zu platzieren (Esc zum Abbrechen)
       visit_creation_modal_not_available: Dialog zum Erstellen eines Aufenthalts ist nicht verfügbar
       visit_creation_controller_not_available: Controller für Aufenthalt-Erstellung nicht verfügbar
@@ -4341,6 +4433,7 @@ de:
       services_civic: Dienstleistungen & öffentliche Einrichtungen
       urban_amenities: Städtische Einrichtungen
     common:
+      reload: Neu laden
       add_row: Zeile hinzufügen
       and: und
       cancel: Abbrechen
@@ -4590,6 +4683,8 @@ de:
         other: "%{count} Dateien wurden erfolgreich hochgeladen. Bereit zum Absenden."
       compression_failed: Konnte %{name} nicht komprimieren, wird als-is hochgeladen.
       error: 'Fehler beim Hochladen von %{name}: %{error}'
+      too_large: Diese Datei ist zu groß. Wähle eine kleinere Datei.
+      daily_limit: Tägliches Upload-Limit erreicht. Versuche es später erneut.
       file_size_limit: Dateigröße überschreitet den Limit. Testbenutzer können nur Dateien bis zu 10MB hochladen.
       import_limit: Importlimit erreicht. Testbenutzer können nur bis zu %{count} Importe erstellen.
       none_uploaded: Keine Dateien wurden erfolgreich hochgeladen. Bitte versuche es erneut.
@@ -4963,6 +5058,7 @@ de:
         show_description: Beschreibung
         show_photos: Fotos
     import:
+      csv_batch_error: "Fehlgeschlagene Stapel: %{batches}. Ein Teil der CSV-Datei konnte nicht verarbeitet werden. Gespeicherte Punkte: %{saved}. Prüfe die Datei und lade sie erneut hoch. Vorhandene Punkte werden übersprungen."
       failed_reason_in_list: "Der Import konnte nicht abgeschlossen werden. Öffne ihn, um die Referenz und die nächsten Schritte zu sehen."
       technical_details: Technische Details
       failed: Import fehlgeschlagen

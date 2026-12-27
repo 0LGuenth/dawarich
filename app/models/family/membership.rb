@@ -66,8 +66,8 @@ class Family::Membership < ApplicationRecord
   def latest_location
     return nil unless sharing_active?
 
-    latest_point = user.scoped_points.complete.not_anomaly
-                       .select(:lonlat, :timestamp).order(timestamp: :desc).limit(1).first
+    visible_points = Maps::PrivacyZoneMasker.new(user).mask_points(user.scoped_points.complete.not_anomaly)
+    latest_point = visible_points.select(:lonlat, :timestamp).order(timestamp: :desc).first
     return nil unless latest_point
 
     {

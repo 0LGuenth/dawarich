@@ -359,7 +359,7 @@ test("drag previews point and track locally, then sends exactly one composite mu
     [1, 1],
     [2, 0],
   ])
-  assert.deepEqual(refreshes, ["points-mvt", "tracks-mvt"])
+  assert.deepEqual(refreshes, ["points-mvt", "hexagons", "tracks-mvt"])
 })
 
 test("selected track highlight follows a dragged point through save and undo", async () => {
@@ -835,8 +835,14 @@ test("tile refresh reapplies exclusions and close restores the newest base filte
     ["!=", ["get", "id"], 10],
   ])
 
+  assert.deepEqual(
+    map.filters.get("tracks-mvt-polar"),
+    map.filters.get("tracks-mvt"),
+  )
+
   editor.close()
 
+  assert.deepEqual(map.filters.get("tracks-mvt-polar"), refreshedTrackFilter)
   assert.deepEqual(map.filters.get("tracks-mvt"), refreshedTrackFilter)
   assert.deepEqual(map.filters.get("points-mvt"), refreshedPointFilter)
   assert.equal(map.listenerCount("mousedown", "track-points"), 0)
@@ -942,7 +948,7 @@ test("successful point move refreshes tiles even after the editor closes", async
     completeMove({ point: point(1, 1, 1, 3), revision: { point: 3 } })
     await pendingMove
 
-    assert.deepEqual(refreshed, ["points-mvt", "tracks-mvt"])
+    assert.deepEqual(refreshed, ["points-mvt", "hexagons", "tracks-mvt"])
     assert.deepEqual(events, ["dawarich:point-moved"])
     assert.equal(editor.data, null)
     assert.deepEqual(editor.indicator.shown, [])
@@ -1147,7 +1153,7 @@ test("a saved move can be undone from the edit history with the new revisions", 
     },
   })
   assert.deepEqual(editor._point(1).geometry.coordinates, [0, 0])
-  assert.deepEqual(refreshed, ["points-mvt", "tracks-mvt"])
+  assert.deepEqual(refreshed, ["points-mvt", "hexagons", "tracks-mvt"])
   assert.equal(editor.edits.history.canRedo, true)
 })
 

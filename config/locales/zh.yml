@@ -8,11 +8,14 @@ zh:
         intro: "这些设置作用于整个实例。由环境变量提供的设置显示为只读：删除该变量后才能在此编辑。"
         save: "保存设置"
         saving: "正在保存…"
+        automatic_provider: "自动（%{provider}）"
+        inherited_from: "使用「%{section}」中的设置"
         secret_set: "已存储一个值"
         pinned_hint: "由 %{variable} 固定"
         clear_secret: "清除已存储的值"
         unreadable_secret: "已存储的值无法用本实例的密钥解密。请重新输入。"
         sections_nav: "实例设置分区"
+        maps: "地图"
         nav_pinned: "由环境变量设置"
         nav_attention: "需要处理"
         geocoding:
@@ -40,9 +43,22 @@ zh:
           locationiq: "托管服务。需要 API 密钥。"
         points:
           title: "轨迹点"
+        map_matching:
+          title: "地图匹配"
+          description: "将有噪声的记录轨迹对齐到附近的道路和路径。它只改变符合条件的轨迹的绘制方式；记录点和原始路径保持不变。"
+          example_alt: "有噪声的原始路径与对齐到街道后的同一路径"
+          original_label: "原始路径"
+          matched_label: "匹配路径"
+          example_caption: "原始路径保留记录形状。匹配路径沿附近的可通行网络绘制，并可随时回退到原始路径。"
+          provider_privacy: "所选服务会收到 GPS 坐标、时间戳、定位精度和出行方式，包括隐私区域内的定位点。"
+          test_hint: "成功测试 ChibiGeo 会消耗一次请求。"
+          test: "测试连接"
+          testing: "正在测试…"
         imports:
           title: "导入"
         fields:
+          geocoding_use_map_matching: "未配置地理编码服务时使用轨迹匹配设置"
+          geocoding_use_map_matching_hint: "允许 Atlas 或 ChibiGeo 查询地址和搜索地点。这可能会发送历史坐标和导入的坐标，不受轨迹匹配请求上限的限制。"
           photon_api_host: "主机"
           photon_api_key: "API 密钥"
           photon_api_use_https: "使用 HTTPS"
@@ -54,11 +70,21 @@ zh:
           locationiq_api_key: "API 密钥"
           reverse_geocoding_rps: "每秒请求数"
           store_geodata: "立即对新轨迹点进行地理编码"
+          map_matching_provider: "地图匹配服务商"
+          map_matching_api_key: "ChibiGeo API 密钥"
+          atlas_url: "Atlas URL"
+          valhalla_url: "Valhalla URL"
+          map_matching_enabled: "启用地图匹配"
           host_hint: "仅主机名，可附带端口，例如 photon.example.com:2322"
           rps_hint: "留空表示不限制。请设置为您的服务器或套餐允许的值。"
           photon_api_language_hint: "地名使用的两字母语言代码，或填 default 以使用当地语言的名称。您的 Photon 索引必须包含该语言。更改只影响新的查询，之后同一城市可能在统计中出现两次。"
           api_key_keep_hint: "留空则保留已保存的密钥。"
           store_geodata_hint: "添加新轨迹点时查询所在城市和国家。只要配置了地理编码服务，关闭此选项后仍会在夜间进行查询。"
+          map_matching_provider_hint: "自动模式沿用 Photon 中的 Atlas 或 ChibiGeo。你也可以选择其他服务商。如需使用此连接查询地址，请在 Photon 中开启共享。"
+          map_matching_api_key_hint: "留空以保留已保存的密钥。"
+          atlas_url_hint: "您的私有 Dawarich Atlas 服务的完整 HTTP 或 HTTPS 基础 URL。"
+          valhalla_url_hint: "您的私有 Valhalla 服务的完整 HTTP 或 HTTPS 基础 URL。"
+          map_matching_enabled_hint: "适用于所有用户。仅新收到的实时 GPS 点会触发自动匹配。对于历史轨迹和导入的轨迹，请使用“匹配历史轨迹”并设置请求上限。"
           import_max_file_size_mb: "整体读取的最大文件（MB）"
           kml_max_file_size_mb: "最大 KML 文件（MB）"
           import_max_file_size_mb_hint: "JSON、GeoJSON、TCX 等文件会被完整读入内存，占用约为文件大小的三倍。只有在导入进程内存充足时才调高此值。默认：512。"
@@ -68,7 +94,14 @@ zh:
         pinned: "已拒绝：由 %{variables} 固定。"
         host_invalid: "主机必须是单纯的主机名，可附带端口或路径，不能包含空格。"
         language_invalid: "语言必须是两字母代码（如 en 或 nl）或 default。"
+        photon_key_needs_host: "请先填写 Photon 主机，再保存单独的 API 密钥。"
         chibigeo_key_required: "ChibiGeo 需要 API 密钥。免费的 Hobby 套餐每天包含 2,500 次查询——请在 chibigeo.com 获取密钥。"
+        atlas_url_invalid: "Atlas URL 必须是完整的 HTTP 或 HTTPS URL，且不能包含凭据、查询参数或片段。"
+        valhalla_url_invalid: "Valhalla URL 必须是完整的 HTTP 或 HTTPS URL，且不能包含凭据、查询参数或片段。"
+        map_matching_provider_invalid: "请选择 Atlas、ChibiGeo 或 Valhalla。"
+        map_matching_api_key_required: "请先设置 ChibiGeo API 密钥。"
+        atlas_url_required: "启用地图匹配前请先设置 Atlas URL。"
+        valhalla_url_required: "启用地图匹配前请先设置 Valhalla URL。"
       test_geocoding:
         not_configured: "尚未配置地理编码提供商。请先保存一个提供商。"
         success: "您的提供商将测试坐标解析为 %{place}。"
@@ -76,6 +109,19 @@ zh:
         failure: "测试失败：%{error}"
         rate_limited: "提供商的速率限制当前繁忙——请稍后再试。"
         paused: "提供商因超出限额拒绝了查询。查询还将暂停 %{seconds} 秒，因此未发送测试。"
+      backfill_map_matching:
+        title: "匹配历史轨迹"
+        hint: "将一位用户尚未处理的轨迹发送至 %{provider}。每个符合条件的路段使用一次请求，可能会消耗配额。超过剩余请求限制的轨迹将被跳过。"
+        user: "用户 ID"
+        limit: "请求上限（1–1000）"
+        start: "开始匹配"
+        queued: "任务已加入队列，最多发送 %{limit} 次匹配请求。"
+        invalid: "请检查用户、请求上限和已保存的服务商设置。"
+      test_map_matching:
+        not_configured: "请先保存 Atlas 或 Valhalla 网址，或 ChibiGeo API 密钥。"
+        success: "服务 %{version} 已准备好进行地图匹配。"
+        routing_unavailable: "服务 %{version} 已响应，但其路由功能尚未就绪。"
+        failure: "连接失败（%{error}）。"
   auth:
     account_links:
       challenge:
@@ -133,6 +179,8 @@ zh:
         send_me_reset_password_instructions: 向我发送重置密码说明
     registrations:
       api_key:
+        reveal: "显示 API 密钥和二维码"
+        sign_in_again: "退出并重新登录以查看密钥"
         current_api_key: 当前 API 密钥
         docs: 文档：
         scan_with_dawarich_app: 使用 Dawarich 应用扫描
@@ -160,6 +208,8 @@ zh:
         password_confirmation: 密码确认
         current_password: 当前密码
         required_to_confirm_your_changes: （确认更改时需要）
+        oauth_current_password_hint: "（仅在更改邮箱或密码时需要。从未设置过密码？请退出登录并使用“忘记密码？”）"
+        oauth_current_password_hint_ask_administrator: "（仅在更改邮箱或密码时需要。从未设置过密码？请让服务器管理员在“设置 → 用户”中为你设置。）"
         import_your_data: 导入您的数据
         upload_a_zip_file_containing_your_exported_dawarich_data_to: "上传包含已导出 Dawarich 数据的 ZIP 文件，即可恢复您的轨迹点、行程和设置。集成连接（Immich、Photoprism、AirTrail、TeslaMate）不会恢复，请在“设置 → 集成”中重新连接。"
         select_zip_archive: 选择 ZIP 压缩包
@@ -183,7 +233,7 @@ zh:
         cancel_my_account: 注销我的帐户
         delete_your_account: 删除您的帐户
         this_is_permanent_and_removes_all_your_data_this_cannot: 此操作是永久性的，将删除您的所有数据，且无法撤销。
-        this_is_permanent_and_removes_all_your_data_this_cannot_2: 此操作是永久性的，将删除您的所有数据，且无法撤销。我们会向您的邮箱发送确认链接 — 只有点击该链接后，您的帐户才会被删除。
+        this_is_permanent_and_removes_all_your_data_this_cannot_2: 此操作是永久性的，将删除您的所有数据，且无法撤销。我们会向您的邮箱发送确认页面的链接 — 只有点击该页面上的按钮后，您的帐户才会被删除。
         type_your_email: 输入您的邮箱（
         to_confirm: ）进行确认
         enter_your_current_password_to_confirm: 输入您当前的密码进行确认
@@ -266,6 +316,7 @@ zh:
         register: 注册
         forgot_your_password: 忘记密码？
         didn_t_receive_unlock_instructions: 没有收到解锁说明？
+        ask_administrator: "忘记密码或账户已被锁定？请联系服务器管理员。"
     unlocks:
       new:
         resend_unlock_instructions: 重新发送解锁说明
@@ -1397,6 +1448,18 @@ zh:
         track: "轨迹 #"
         dist: 距离
         avg: 平均
+        map_matching_pending: 正在改善路线…
+        map_matching_matched: 已匹配道路
+        map_matching_partial: 部分匹配
+        map_matching_partial_hint: 部分路段使用原始记录路线。
+        geometry_mode: 路线几何
+        geometry_original: 原始
+        geometry_matched: 已匹配
+        geometry_compare: 对比
+        geometry_original_hint: "原始 GPS 记录。"
+        geometry_matched_hint: "沿道路和小径显示。"
+        geometry_loading: "正在加载路线…"
+        geometry_error: "无法显示此路线。请重试。"
         show_points: 显示轨迹点
         replay: 重播
         share: 共享
@@ -1461,6 +1524,9 @@ zh:
       select_place: "选择%{name}"
       no_results: "没有符合这些筛选条件的地点。"
       duplicates_description: "访问半径范围重叠的地点将在此分组显示。请检查每组并选择要保留的地点。系统不会自动合并。"
+      hide_group: "隐藏此组"
+      hidden_groups: "已隐藏的组"
+      restore_group: "恢复"
       no_duplicates: "未发现可能重复的地点。"
       cluster: "第%{number}组"
       distance_reference: "距推荐保留地点的距离：%{name}"
@@ -1479,6 +1545,10 @@ zh:
     cancel_edit: "取消"
     place_details: "地点详情"
     close_panel: "关闭地点详情"
+    visit_conflicts:
+      intro: "这些地点无法合并，因为两个地点的到访记录开始于同一时间。请打开每一对到访，将两个到访合并或删除其中一个，然后重新合并地点。"
+      visit: "到访 #%{id}"
+      unlisted: "其他未在此显示的到访对：%{number}"
     drawer:
       delete_consequences: "删除此地点？\n活跃访问：%{visits}。它们将保留位置标签。\n隐私区域标签：%{privacy_tags}。\n将移除此地点的 webhook：%{webhooks}。\n地理围栏事件将保留，并附有地点名称。此操作无法撤销。"
       source: 来源：
@@ -1625,6 +1695,9 @@ zh:
         rebuild_year: "年份"
         all_years: "所有年份"
         find_trips: "在我的历史中查找旅行"
+        trip_detection: "旅行检测"
+        trip_detection_max_days: "最长离家天数"
+        trip_duration_hint: "离家时间超过此上限的行程将被跳过，默认为 %{default_days} 天。启用自动检测后，更改上限可能会修改或删除自动检测到且未经手动编辑的旅行。"
         find_trips_hint: "在全部历史中查找离家过夜的旅行。它也会在每晚和每次导入后运行。"
         find_trips_off: "请先在“常规”中开启“自动查找旅行”。"
         these_settings_control_how_the_app_groups_your_gps_points: 这些设置控制应用如何将 GPS 轨迹点分组为到访记录。
@@ -1742,7 +1815,7 @@ zh:
         monthly_digest_emails: 每月摘要邮件
         summary_of_your_last_month_sent_on_the_2nd: 上个月的摘要，于 2 日发送。
         year_end_digest_emails: 年终摘要邮件
-        receive_an_annual_summary_on_january_2nd_with_your_year: 1 月 2 日接收年度摘要，内含您的年度回顾。
+        receive_an_annual_summary_on_january_2nd_with_your_year: 12 月 24 日接收 Wrapped 通知和邮件，1 月 2 日接收年度总结。
         news_updates: 新闻与更新
         receive_occasional_emails_about_new_features_and_important_updates: 偶尔接收关于新功能和重要更新的邮件
         send_test_email: 发送测试邮件
@@ -1773,6 +1846,33 @@ zh:
         trip_detection_feature: "自动查找旅行"
         trip_detection_feature_hint: "在你的位置历史中查找旅行并将其添加到你的旅行中。关闭后将停止查找，已找到的旅行会保留。重新开启后会立即重新查找。"
     integrations:
+      location_source:
+        owntracks_recorder_intro: "继续将位置发送到 Recorder。Dawarich 会读取此处所选设备的位置。"
+        url: "%{service} 基础网址"
+        geopulse_intro: "使用 GeoPulse 只读 API 令牌导入账户中的 GPS 轨迹点。"
+        reitti_intro: "使用与设备关联的 Reitti API 令牌，或在下方指定设备 ID。"
+        token: "API 令牌"
+        keep_token: "留空以保留原令牌。更改网址后请重新输入。"
+        device_optional: "设备 ID（可选）"
+        api_history_help: "通过已保存的连接导入位置历史记录。现有轨迹点不会重复导入。"
+        start_date: "开始日期（UTC）"
+        username: "OwnTracks 用户名"
+        device: "设备 ID"
+        auth: "HTTP 基本认证（可选）"
+        login: "HTTP 用户名"
+        password: "HTTP 密码"
+        keep: "留空以保留原密码。如果更改网址或 HTTP 用户名，请重新输入密码。"
+        automatic: "每 10 分钟同步新位置"
+        history: "位置历史记录"
+        history_help: "导入已保存设备所有可用月份的位置记录。现有轨迹点不会重复导入。"
+        import: "导入历史记录"
+        restart: "重新开始导入"
+        running: "正在导入。请刷新页面查看状态。"
+        ok: "历史记录导入完成。"
+        failed: "同步失败。请测试已保存的连接后重试。"
+        limit: "已达到轨迹点上限，同步已停止。"
+        disconnect: "断开连接"
+        disconnect_confirm: "要删除连接并停止同步吗？已导入的轨迹点将保留。"
       trek:
         title: "TREK 集成"
         subtitle: "将选定的 TREK 行程导入为 Dawarich 旅程。计划仍以 TREK 为准。"
@@ -1849,6 +1949,9 @@ zh:
           immich: Immich
           photoprism: PhotoPrism
           airtrail: AirTrail
+          owntracks_recorder: OwnTracks Recorder
+          geopulse: GeoPulse
+          reitti: Reitti
           teslamate: TeslaMateApi
           trek: "TREK"
         status_connected: 已连接
@@ -1901,6 +2004,10 @@ zh:
       index:
         user_registration: 用户注册
         allow_new_users_to_register_via_email_and_password: 允许新用户通过邮箱和密码注册
+        invite_user: "邀请用户"
+        invite_hint: "创建账号并分享链接，让用户自行设置密码。系统不会发送邮件。"
+        create_invite: "创建邀请链接"
+        invite_instructions: "请立即复制此链接并私下发送给新用户。链接只能使用一次，有效期为 %{hours} 小时。"
         add_new_user: 添加新用户
         search_by_email: 按邮箱搜索...
         search: 搜索
@@ -2347,6 +2454,7 @@ zh:
       only_import: 仅分享所选时间段内来自 %{name} 的点。不包含照片。
       unavailable: 所选导入已不可用。
   stats:
+    logarithmic_scale: 对数刻度
     locked_year_card:
       available_on_pro: 在 Pro 上可用
       upgrade_to_pro: 升级到 Pro
@@ -2358,6 +2466,7 @@ zh:
       distance_traveled: 行驶距离
       active_days: 活跃天数
       countries_visited: 到访过的国家
+      density_hint: 热度表示记录点的密度。缩小地图时，相邻的标记会合并。
       map_summary: 地图摘要
       heatmap: 热图
       points: 轨迹点
@@ -2784,26 +2893,6 @@ zh:
         month_year_in_review: 您的 %{month} %{year} 回顾
         new_country_line: → %{country}（新国家/地区）
         new_city_line: → %{city}（新城市）
-      year_end_digest:
-        year_in_review_title: 您的 %{year} 年度回顾
-        year_at_a_glance: 以下是您的 %{year} 概览。
-        the_numbers: 关键数据
-        distance: 距离
-        countries: 国家/地区
-        cities: 城市
-        activity_heatmap: 活动热图
-        none_light_moderate_high_peak: · 无 ░ 轻度 ▒ 中度 ▓ 高 █ 峰值
-        monthly_distance: 每月距离
-        top_countries: 热门国家/地区
-        vs_previous_year: 与上一年相比
-        view_full_insights_rarr: 查看完整洞察 →
-        share_your_year_rarr: 分享您的年度 →
-        you_re_receiving_this_because_yearly_digest_emails_are_on: 您收到此邮件是因为您的帐户已开启年度摘要邮件。
-        manage_email_preferences: 管理邮件偏好
-        view_full_insights: -> 查看完整洞察：
-        share_your_year: -> 分享您的年度：
-        you_re_receiving_this_because_yearly_digest_emails_are_on_3: 您收到此邮件是因为年度摘要邮件已开启。
-        manage_email_preferences_2: 管理邮件偏好：
   users_mailer:
     account_destroy_confirmation:
       confirm_account_deletion: 确认帐户删除
@@ -3511,7 +3600,6 @@ zh:
       created: 地点创建成功！
       updated: 地点更新成功！
       merged: '已将“%{duplicate}”合并到“%{survivor}”。'
-      merge_visit_conflict: "这些地点无法合并，因为到访 #%{first_id} 和到访 #%{second_id} 都开始于 %{started_at}。请先删除其中一个到访记录。"
     points:
       no_points_selected: 未选择轨迹点。
       points_were_successfully_destroyed: 轨迹点已成功删除。
@@ -3918,6 +4006,8 @@ zh:
         checking_title: 正在检查 Immich 位置更新
         http_code_message: HTTP %{code}：%{message}
       enrich_scan:
+        busy: Immich 扫描正在进行中。
+        limit_reached: 已达到扫描上限。请选择更短的日期范围并重试。
         failed_to_fetch_photos_from_immich: 无法从 Immich 获取照片
       import_geodata:
         import_was_not_created: 未创建导入
@@ -4261,11 +4351,13 @@ zh:
       some_photo_sources_unavailable: 部分照片来源不可用：%{sources}
       failed_to_load_areas: 无法加载区域
       failed_to_load_tracks: 无法加载轨迹
+      failed_to_load_visits: "无法加载到访记录"
+      failed_to_load_places: "无法加载地点"
       failed_to_load_flights: 无法加载航班
       failed_to_load_anomalies: 无法加载异常轨迹点
       cannot_update_recalculation_is_already_in_progress: 无法更新：重新计算已在进行中
       reloading_map_data_with_new_settings: 正在使用新设置重新加载地图数据...
-      api_key_not_available_please_reload_the_page: API 密钥不可用；请重新加载页面。
+      session_ended_please_reload_the_page: 会话已结束。请重新加载页面以重新登录。
       click_on_the_map_to_place_a_visit_esc_to: 点击地图以添加到访记录（Esc 取消）
       visit_creation_modal_not_available: 到访记录创建模式不可用
       visit_creation_controller_not_available: 到访记录创建控制器不可用
@@ -4354,6 +4446,7 @@ zh:
       urban_amenities: 城市设施
       failed_to_load_track_details: 加载轨迹详情失败
     common:
+      reload: 重新加载
       add_row: 添加行
       and: 和
       cancel: 取消
@@ -4603,6 +4696,8 @@ zh:
         other: "%{count} 个文件上传成功。准备提交。"
       compression_failed: 无法压缩 %{name}，按原样上传。
       error: 上传 %{name} 时出错：%{error}
+      too_large: 文件过大。请选择较小的文件。
+      daily_limit: 已达到每日上传上限。请稍后再试。
       file_size_limit: 超出文件大小限制。试用用户最多只能上传 10MB 的文件。
       import_limit: 试用用户最多只能创建 %{count} 次导入。
       none_uploaded: 没有文件上传成功。请重试。
@@ -5022,6 +5117,7 @@ zh:
         show_description: 描述
         show_photos: 照片
     import:
+      csv_batch_error: "失败批次：%{batches}。 部分 CSV 数据处理失败。已保存 %{saved} 个点。请检查文件并重新上传，已有的点将被跳过。"
       failed_reason_in_list: "导入未能完成。打开它查看参考编号和后续操作。"
       technical_details: 技术详情
       failed: 导入失败

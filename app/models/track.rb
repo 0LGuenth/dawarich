@@ -19,6 +19,15 @@ class Track < ApplicationRecord
     motorcycle: 10
   }.freeze
 
+  MAP_MATCHING_STATUSES = {
+    pending: 0,
+    matched: 1,
+    partial: 2,
+    rejected: 3,
+    skipped: 4,
+    failed: 5
+  }.freeze
+
   belongs_to :user
   has_many :points, dependent: :nullify
   has_many :track_segments, dependent: :destroy
@@ -26,12 +35,13 @@ class Track < ApplicationRecord
            foreign_key: :resource_id, inverse_of: false, dependent: :destroy
 
   enum :dominant_mode, TRANSPORTATION_MODES, prefix: true
+  enum :map_matching_status, MAP_MATCHING_STATUSES, prefix: true
 
   validates :start_at, :end_at, :original_path, presence: true
   validates :distance, :avg_speed, :duration, numericality: { greater_than_or_equal_to: 0 }
 
   after_update :recalculate_path_and_distance!, if: lambda {
-    points.exists? && (saved_change_to_start_at? || saved_change_to_end_at?)
+    !@saving_snapshot && (saved_change_to_start_at? || saved_change_to_end_at?) && points.exists?
   }
   after_create_commit :broadcast_track_created
   after_update_commit :broadcast_track_updated
@@ -42,6 +52,7 @@ class Track < ApplicationRecord
   # before_update (not read from saved_changes at commit time) because the
   # recalculate_path_and_distance! callback performs a nested save that
   # overwrites saved_changes before after_commit fires.
+  before_update :clear_obsolete_match, if: :will_save_change_to_original_path?
   before_update :collect_tile_epoch_stamps
   after_commit :bump_tile_epoch, on: %i[create destroy]
   after_commit :flush_tile_epoch_stamps, on: :update
@@ -53,6 +64,31 @@ class Track < ApplicationRecord
     where('NOT (dominant_mode = ? AND distance < ?)',
           dominant_modes[:stationary], distance_threshold_m)
   }
+
+  def map_matching_result?
+    matched_path.present? && (map_matching_status_matched? || map_matching_status_partial?)
+  end
+
+  def self.empty_map_matching
+    { matched_path: nil, map_matching_input_digest: nil, map_matching_data: {},
+      map_matching_status: nil, map_matched_at: nil }
+  end
+
+  def write_map_matching!(attributes, broadcast: false)
+    update_columns(attributes)
+    ActiveRecord.after_all_transactions_commit do
+      bump_tile_epoch
+      broadcast_track_update('updated') if broadcast
+    end
+  end
+
+  # The snapshot already contains the new path and metrics for these bounds.
+  def save_recalculated_snapshot!
+    @saving_snapshot = true
+    save!
+  ensure
+    @saving_snapshot = false
+  end
 
   # Convert raw distance + duration into a stored avg_speed (km/h),
   # capped to the column's precision limit.
@@ -223,21 +259,30 @@ class Track < ApplicationRecord
     segments_data
   end
 
+  # Segments leave stationary presence out, so a break on such a point moves to the next
+  # route point.
+  def self.stationary_break_point_ids(...)
+    stationary_breaks(...).filter_map(&:last).uniq
+  end
+
+  # [tracker_id, timestamp, id of the first route point from the break on] of every break.
   # Stop detection reads tracked points and the history before the window too, so a
   # stop is recognized however the realtime lookback window cuts it.
-  def self.stationary_break_point_ids(user_id, start_timestamp, end_timestamp, threshold_seconds,
-                                      radius_meters = nil)
+  def self.stationary_breaks(user_id, start_timestamp, end_timestamp, threshold_seconds, radius_meters = nil)
     history_start = start_timestamp - Tracks::StationaryStops.history_seconds(threshold_seconds)
     radius_meters ||= Tracks::StationaryStops.radius_for(User.find(user_id))
 
     Point.not_anomaly
          .where(user_id: user_id, timestamp: history_start..end_timestamp)
          .order(:tracker_id, :timestamp)
-         .pluck(:tracker_id, :id, :timestamp, Arel.sql('ST_X(lonlat::geometry)'), Arel.sql('ST_Y(lonlat::geometry)'))
+         .pluck(:tracker_id, :id, :timestamp, Arel.sql('ST_X(lonlat::geometry)'), Arel.sql('ST_Y(lonlat::geometry)'),
+                :velocity, Arel.sql("(#{Point::ROUTE_OBSERVATION_SQL})"))
          .chunk_while { |previous, row| previous[0] == row[0] }
          .flat_map do |rows|
-           Tracks::StationaryStops.break_indexes(rows.map { |row| row[2..] }, threshold_seconds, radius_meters)
-                                  .map { |index| rows[index][1] }
+           route_ids = rows.reverse.each_with_object([]) { |row, ids| ids << (row.last ? row[1] : ids.last) }.reverse
+
+           Tracks::StationaryStops.break_indexes(rows.map { |row| row[2..5] }, threshold_seconds, radius_meters)
+                                  .map { |index| [rows[index][0], rows[index][2], route_ids[index]] }
          end
   end
 
@@ -329,6 +374,10 @@ class Track < ApplicationRecord
   end
 
   private
+
+  def clear_obsolete_match
+    assign_attributes(Track.empty_map_matching)
+  end
 
   def bump_tile_epoch
     Tracks::TileEpoch.bump_range(user_id, start_at.to_i, end_at.to_i)

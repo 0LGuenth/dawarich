@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 Yabeda.configure do
+  group :dawarich_csp do
+    counter :violations_total, comment: 'Browser CSP violation reports by directive', tags: %i[directive]
+  end
+
   group :dawarich_archive do
     counter :operations_total,
             comment: 'Archive operations by type and outcome',
@@ -72,6 +76,30 @@ Yabeda.configure do
               comment: 'Point and Track vector-tile request duration',
               tags: %i[layer outcome],
               buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5]
+  end
+
+  group :dawarich_map_matching do
+    counter :tracks_total,
+            comment: 'Published map-matching results per Track by status',
+            tags: %i[status]
+
+    counter :segments_total,
+            comment: 'Published map-matching segments by Atlas mode, result and first policy reason',
+            tags: %i[atlas_mode result reason]
+
+    counter :atlas_errors_total,
+            comment: 'Atlas map-match request failures by normalized error code',
+            tags: %i[code]
+
+    histogram :request_duration_seconds,
+              comment: 'Atlas map-match request duration',
+              tags: %i[atlas_mode],
+              buckets: [0.5, 1, 2, 5, 10, 20, 30, 60]
+
+    histogram :segment_point_count,
+              comment: 'Points sent to Atlas per matched segment',
+              tags: %i[atlas_mode],
+              buckets: [10, 50, 100, 500, 1_000, 5_000, 10_000]
   end
 end
 
